@@ -5,8 +5,10 @@
 실행: python collect.py
 """
 
+# import os
 import pandas as pd
 
+# from config import API_URL, RAW_CSV, SEOUL_LAWD_CODES
 from config import RAW_CSV
 
 
