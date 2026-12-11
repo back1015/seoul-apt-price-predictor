@@ -23,18 +23,28 @@
 - 학습(역전파)은 Python에서, 추론(순전파)은 브라우저 JavaScript에서 직접 계산합니다.
 - 서버가 없는 정적 사이트라 GitHub Pages나 Vercel로 배포합니다.
 - 브라우저는 API를 직접 부르지 않고, 학습이 끝난 `model.json`만 읽습니다.
+- 전처리, 모델, 화면을 분리해 두어서 지금의 머신러닝 모델을 나중에 딥러닝 모델로 바꿔도 화면과 전처리 코드는 그대로 씁니다. 둘 사이 규격은 `model.json` 하나예요.
 
 ## 기술 스택 (예정)
 
 - **ML**: Python, pandas, scikit-learn, PyTorch
-- **Web**: Vite + React 또는 Vue (미정), 바닐라 JS 순전파
+- **Web**: Vite + React + TypeScript, 순전파는 라이브러리 없이 직접 계산
 - **배포**: GitHub Pages 또는 Vercel
 
-## 폴더 구조 (예정)
+## 폴더 구조
 
 ```
-ml/     # 데이터 수집·전처리·학습·model.json 내보내기
-web/    # 프론트엔드 웹 계산기
+ml/     # 데이터 수집·전처리·학습·model.json 내보내기 (예정)
+web/    # 프론트엔드 웹 계산기 (Vite + React + TypeScript)
+```
+
+## 웹 실행하기
+
+```bash
+cd web
+npm install
+npm run dev      # 개발 서버
+npm run build    # 배포용 빌드 (web/dist)
 ```
 
 ## 진행 상황
