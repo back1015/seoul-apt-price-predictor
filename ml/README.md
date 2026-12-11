@@ -19,6 +19,50 @@ python train.py     # 2~6단계: 전처리 → 학습·평가 → ../web/public/
 python verify.py    # 6단계: model.json만으로 순전파 → 기대값과 비교
 ```
 
+## 작업 TODO
+
+**0. 준비**
+- [x] Python 가상환경(venv) 만들기
+- [x] `pip install -r requirements.txt ipykernel`
+- [ ] 공공데이터포털 "국토교통부_아파트 매매 실거래가 자료" 활용신청
+- [ ] `.env.example` → `.env` 복사 후 Decoding 키 넣기
+- [ ] VS Code 인터프리터를 `ml/.venv`로 선택, `scratch.ipynb` 만들기 (`.gitignore`에 추가)
+
+**1. 데이터 수집 (`collect.py`)**
+- [ ] `get_service_key()` — 키 읽기 (`len(key)`만 확인)
+- [ ] `fetch_month()` — 강남구(11680) 한 달, 1페이지만 호출해서 XML 눈으로 보기
+- [ ] `parse_items()` — `item` → dict 목록 → DataFrame 확인
+- [ ] `fetch_month()` 보완 — `resultCode` 확인, `totalCount`로 페이지 넘기기, `time.sleep`
+- [ ] `month_range()` — YYYYMM 목록
+- [ ] `collect()` — 구 2개 × 2개월로 시험 → 25개 구 × 36개월로 확장
+- [ ] `main()` — CSV 저장 후 다시 열어 행 수·열 이름 확인
+
+**1-2. EDA**
+- [ ] area·floor·built_year 범위 (`describe()`) 메모 → 웹 폼 min/max
+- [ ] 구별 거래 수, price 분포 (오른쪽 꼬리 → log1p)
+- [ ] 마지막 1~2개월 거래 수 확인 (신고 지연)
+
+**2. 전처리 (`preprocess.py`)**
+- [ ] `load_raw()`, `clean()` — 해제 거래 제거, 거래금액 쉼표 제거, 날짜·숫자 변환, 구 이름
+- [ ] `add_features()` — year, month, age
+- [ ] `split_by_date()` — 마지막 6개월 = 검증
+- [ ] `fit_transform()` — get_dummies + reindex, StandardScaler는 train에만 fit, log1p, `FeatureSpec` 채우기
+
+**3. 기준 모델**
+- [ ] `evaluate.py` `rmsle()`
+- [ ] 평균 예측 RMSLE 출력 (기준선)
+- [ ] `models/linear.py` — LinearRegression, (선택) Ridge alpha 비교
+- [ ] `train.py` 실행 → 선형회귀 검증 RMSLE 기록
+
+**4~5. MLP (🔜 PyTorch 배운 뒤)**
+- [ ] `models/mlp.py` — fit / predict / export, 손실 곡선
+- [ ] 과적합 잡기 — Dropout, weight_decay, 조기 종료 (하나씩 바꾸고 기록)
+
+**6. 내보내기**
+- [ ] `export.py` `build_model_json()`
+- [ ] `train.py`에 테스트 입력 3~5개 + 기대값
+- [ ] `verify.py` — NumPy 순전파로 OK 확인
+
 ## 파일과 역할
 
 | 파일 | 역할 | 단계 |
