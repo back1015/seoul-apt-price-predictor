@@ -1,0 +1,12 @@
+# 수업 도구
+numpy
+pandas
+scikit-learn
+matplotlib
+
+# 🚧 수업 밖: API 호출·.env 읽기
+requests
+python-dotenv
+
+# 🔜 다음 토픽(PyTorch)에서 주석 해제
+# torch
