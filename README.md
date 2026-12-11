@@ -28,7 +28,7 @@
 ## 기술 스택 (예정)
 
 - **ML**: Python, pandas, scikit-learn, PyTorch
-- **Web**: Vite + React + TypeScript, 순전파는 라이브러리 없이 직접 계산
+- **Web**: Vite + React + TypeScript, Tailwind CSS + shadcn/ui, 순전파는 라이브러리 없이 직접 계산
 - **배포**: GitHub Pages 또는 Vercel
 
 ## 폴더 구조
