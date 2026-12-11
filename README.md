@@ -27,14 +27,23 @@
 ## 기술 스택 (예정)
 
 - **ML**: Python, pandas, scikit-learn, PyTorch
-- **Web**: Vite + React 또는 Vue (미정), 바닐라 JS 순전파
+- **Web**: Vite + React + TypeScript, 순전파는 라이브러리 없이 직접 계산
 - **배포**: GitHub Pages 또는 Vercel
 
-## 폴더 구조 (예정)
+## 폴더 구조
 
 ```
-ml/     # 데이터 수집·전처리·학습·model.json 내보내기
-web/    # 프론트엔드 웹 계산기
+ml/     # 데이터 수집·전처리·학습·model.json 내보내기 (예정)
+web/    # 프론트엔드 웹 계산기 (Vite + React + TypeScript)
+```
+
+## 웹 실행하기
+
+```bash
+cd web
+npm install
+npm run dev      # 개발 서버
+npm run build    # 배포용 빌드 (web/dist)
 ```
 
 ## 진행 상황
