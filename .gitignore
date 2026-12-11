@@ -13,6 +13,7 @@ ml/data/
 __pycache__/
 .ipynb_checkpoints/
 .venv/
+ml/scratch.ipynb
 
 # Web
 node_modules/
