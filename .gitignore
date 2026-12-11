@@ -1,5 +1,6 @@
-# Claude Code 작업 안내서 (로컬 전용)
+# 에이전트 작업 안내서 (로컬 전용)
 CLAUDE.md
+/AGENTS.md
 
 # API 인증키
 .env
