@@ -1,0 +1,9 @@
+# Python 포맷터 설정 (Ruff, 🚧 수업 밖 개발 도구). VS Code Ruff 확장이 저장할 때 자동 정리해요.
+[tool.ruff]
+line-length = 100
+indent-width = 4
+target-version = "py312"
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"

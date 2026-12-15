@@ -1,0 +1,93 @@
+"""2단계: 전처리. 모델과 독립된 모듈 (경계 1).
+
+어떤 모델이든 여기서 만든 같은 X, y를 받는다.
+웹도 같은 전처리를 해야 하므로, 전처리 정보는 FeatureSpec 하나에 모아 model.json으로 내보낸다.
+"""
+
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from config import RAW_CSV, SEOUL_LAWD_CODES, VALID_MONTHS
+
+
+@dataclass
+class FeatureSpec:
+    """웹으로 가져갈 전처리 정보. model.json의 공통 영역이 된다."""
+
+    features: list[str] = field(default_factory=list)  # 원핫 후 최종 열 순서
+    scaler_cols: list[str] = field(default_factory=list)  # 스케일링한 열
+    scaler_mean: list[float] = field(default_factory=list)
+    scaler_scale: list[float] = field(default_factory=list)
+    gu_list: list[str] = field(default_factory=list)  # 드롭다운용
+    reference_ym: str = ""  # 웹 폼의 "거래 시점"으로 고정할 달 (YYYY-MM)
+
+
+def load_raw(path: Path = RAW_CSV) -> pd.DataFrame:
+    """collect.py가 저장한 CSV를 읽는다."""
+    return pd.read_csv(path, dtype=str)
+
+
+def clean(raw: pd.DataFrame) -> pd.DataFrame:
+    """API 원본을 학습에 쓸 수 있는 표로 정리한다.
+
+    - 해제된 거래(cdealType == "O")는 뺀다
+    - 글자로 읽은 값을 숫자·날짜로 바꾼다
+    - 열 이름을 프로젝트에서 쓰는 이름으로 맞춘다
+
+    반환 열: date, gu, dong, apt_name, area, floor, built_year, price(만원)
+    """
+    df = raw.copy()  # 원본은 건드리지 말자
+
+    # 해제된 거래는 제거는 cdealType이 비어 있음
+    df = df[df["cdealType"] != "O"]
+    df["price"] = df["dealAmount"].str.replace(",", "").astype(int)
+    df["area"] = df["excluUseAr"].astype(float)
+    df["floor"] = df["floor"].astype(int)
+    df["built_year"] = df["buildYear"].astype(int)
+
+    # date 열 만들기
+    df["date"] = pd.to_datetime(
+        df["dealYear"] + "-" + df["dealMonth"] + "-" + df["dealDay"],
+        format="%Y-%m-%d",
+    )
+
+    df["gu"] = df["lawd_cd"].map(SEOUL_LAWD_CODES)
+    assert df["gu"].notna().all(), "SEOUL_LAWD_CODES에 없는 구 코드가 있어요"
+
+    # 열 이름을 맞추고 필요한 8개 열만 남기기
+    df = df.rename(columns={"umdNm": "dong", "aptNm": "apt_name"})[
+        ["date", "gu", "dong", "apt_name", "area", "floor", "built_year", "price"]
+    ]
+
+    return df
+
+
+def add_features(df: pd.DataFrame) -> pd.DataFrame:
+    """date → year, month / 건물 나이 age = year - built_year 같은 파생 열 추가."""
+    raise NotImplementedError
+
+
+def split_by_date(
+    df: pd.DataFrame, valid_months: int = VALID_MONTHS
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """무작위가 아니라 날짜순 분할: 마지막 valid_months 개월 = 검증."""
+    raise NotImplementedError
+
+
+def fit_transform(
+    train: pd.DataFrame, valid: pd.DataFrame
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, FeatureSpec]:
+    """train 기준으로 원핫·스케일러를 맞추고 train/valid 둘 다 변환한다.
+
+    반환: X_train, y_train, X_valid, y_valid, spec
+
+    TODO:
+    - pd.get_dummies(CATEGORY_COLS) → valid는 .reindex(columns=train 열, fill_value=0)
+    - StandardScaler는 **train에만 fit** (누수 방지), NUMERIC_COLS에만 적용
+    - y = np.log1p(price)
+    - spec에 열 순서, scaler mean_/scale_, gu 목록, 기준 달 채우기
+    """
+    raise NotImplementedError
