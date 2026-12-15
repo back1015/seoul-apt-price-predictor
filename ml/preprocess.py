@@ -10,7 +10,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from config import RAW_CSV, VALID_MONTHS
+from config import RAW_CSV, SEOUL_LAWD_CODES, VALID_MONTHS
 
 
 @dataclass
@@ -31,16 +31,38 @@ def load_raw(path: Path = RAW_CSV) -> pd.DataFrame:
 
 
 def clean(raw: pd.DataFrame) -> pd.DataFrame:
-    """API 원본 열 → date, gu, dong, area, floor, built_year, price 로 정리.
+    """API 원본을 학습에 쓸 수 있는 표로 정리한다.
 
-    TODO:
-    - 해제된 거래(cdealType/cdealDay 값 있음) 제거
-    - dealAmount "125,000" → 쉼표 빼고 정수 (단위: 만원)
-    - dealYear/Month/Day → date
-    - lawd_cd → SEOUL_LAWD_CODES로 gu 이름
-    - excluUseAr, floor, buildYear → 숫자
+    - 해제된 거래(cdealType == "O")는 뺀다
+    - 글자로 읽은 값을 숫자·날짜로 바꾼다
+    - 열 이름을 프로젝트에서 쓰는 이름으로 맞춘다
+
+    반환 열: date, gu, dong, apt_name, area, floor, built_year, price(만원)
     """
-    raise NotImplementedError
+    df = raw.copy()  # 원본은 건드리지 말자
+
+    # 해제된 거래는 제거는 cdealType이 비어 있음
+    df = df[df["cdealType"] != "O"]
+    df["price"] = df["dealAmount"].str.replace(",", "").astype(int)
+    df["area"] = df["excluUseAr"].astype(float)
+    df["floor"] = df["floor"].astype(int)
+    df["built_year"] = df["buildYear"].astype(int)
+
+    # date 열 만들기
+    df["date"] = pd.to_datetime(
+        df["dealYear"] + "-" + df["dealMonth"] + "-" + df["dealDay"],
+        format="%Y-%m-%d",
+    )
+
+    df["gu"] = df["lawd_cd"].map(SEOUL_LAWD_CODES)
+    assert df["gu"].notna().all(), "SEOUL_LAWD_CODES에 없는 구 코드가 있어요"
+
+    # 열 이름을 맞추고 필요한 8개 열만 남기기
+    df = df.rename(columns={"umdNm": "dong", "aptNm": "apt_name"})[
+        ["date", "gu", "dong", "apt_name", "area", "floor", "built_year", "price"]
+    ]
+
+    return df
 
 
 def add_features(df: pd.DataFrame) -> pd.DataFrame:
