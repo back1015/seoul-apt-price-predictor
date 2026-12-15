@@ -67,7 +67,11 @@ def clean(raw: pd.DataFrame) -> pd.DataFrame:
 
 def add_features(df: pd.DataFrame) -> pd.DataFrame:
     """date → year, month / 건물 나이 age = year - built_year 같은 파생 열 추가."""
-    raise NotImplementedError
+    df = df.copy()
+    df["year"] = df["date"].dt.year
+    df["month"] = df["date"].dt.month
+    df["age"] = (df["year"] - df["built_year"]).clip(lower=0)
+    return df
 
 
 def split_by_date(

@@ -1,6 +1,6 @@
 # ml/ — 데이터 수집과 모델 학습
 
-데이터 수집과 `clean()`까지 끝났고, 다음은 `add_features()`예요. 남은 함수의 `TODO`를 채워 가며 완성합니다.
+데이터 수집과 `add_features()`까지 끝났고, 다음은 `split_by_date()`예요. 남은 함수의 `TODO`를 채워 가며 완성합니다.
 
 ## 준비
 
@@ -46,7 +46,7 @@ python verify.py    # 6단계: model.json만으로 순전파 → 기대값과 �
 
 **2. 전처리 (`preprocess.py`)**
 - [x] `load_raw()`, `clean()` — 해제 거래 제거, 거래금액 쉼표 제거, 날짜·숫자 변환, 구 이름 → 193,381행 × 8열, 결측 0개
-- [ ] `add_features()` — year, month, age
+- [x] `add_features()` — year, month, age 추가 → 193,381행 × 11열, 결측 0개. 준공 전 거래 6건은 나이가 음수라 0으로 맞춤 (웹 전처리도 똑같이)
 - [ ] `split_by_date()` — 마지막 6개월 = 검증
 - [ ] `fit_transform()` — get_dummies + reindex, StandardScaler는 train에만 fit, log1p, `FeatureSpec` 채우기
 
