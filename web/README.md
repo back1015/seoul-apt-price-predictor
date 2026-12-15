@@ -19,6 +19,7 @@ npm run format                           # Prettier 포맷 정리 (들여쓰기 
 - `src/app/page.tsx`는 입력값과 제출 결과를 관리하고, `src/lib/demo-prices.ts`의 순수 함수가 입력값에서 예시 거래가를 계산합니다.
 - 계산한 뒤 입력을 바꾸거나, 비우거나, 범위 밖 값을 넣으면 이전 가격을 지우고 안내 문구로 돌아갑니다 (`onChange`·`onInvalidInput`에서 결과 초기화, 브라우저에서 면적 칸으로 확인).
 - 화면에 예시 값임을 표시합니다. 입력 범위는 데모용이며, 실제 모델과 기준월은 모델 연동 단계에서 연결합니다.
+- 라이트 테마(`src/app/globals.css`, `src/app/layout.tsx`)에 확정 시안 색·모서리(`16px`)·글꼴(`Noto Sans KR` 본문, `Plus Jakarta Sans` 숫자)과 히어로 카드용 CSS 변수를 적용했습니다.
 - 전체 ESLint·타입 검사·프로덕션 빌드가 통과했습니다.
 
 ## `src/components/price-calculator/` 컴포넌트 구성
@@ -29,9 +30,9 @@ npm run format                           # Prettier 포맷 정리 (들여쓰기 
 | --- | --- |
 | `types.ts` | `AptInput`, `NumericRange`, `InputBounds`, `PredictionResult` 타입 정의 |
 | `format-price.ts` | 만원 단위 숫자를 `"약 12억 3,400만원"` 형식으로 변환 (`formatPriceManwon`) |
-| `price-input-form.tsx` | 자치구·전용면적·층수·준공연도 입력 폼 (빈칸·범위 초과 시 입력칸 아래 안내 및 계산 차단, 라벨·`aria-invalid`·`aria-describedby`·`role="alert"` 적용) |
-| `price-result-cards.tsx` | 모델별 예상 거래가 비교 카드 (`PredictionResult[]` 나란히 표시, `isDemo` 예시 값 안내, 유효한 두 결과의 예측 차이 요약) |
-| `price-calculator-view.tsx` | 헤더·2열 반응형 배치(입력 폼 + 결과 카드)·출처/기준월 푸터를 묶은 전체 뷰 |
+| `price-input-form.tsx` | 자치구·전용면적·층수·준공연도 입력 폼 (빈칸·범위 초과 시 입력칸 아래 안내 및 계산 차단, 라벨·`aria-invalid`·`aria-describedby`·`role="alert"` 적용, 44px 이상 터치 영역) |
+| `price-result-cards.tsx` | 대표 예측(`highlight: true` 또는 첫 번째 항목)을 큰 남색 히어로 카드에, 나머지를 비교 카드에 표시 (두 예측 차이 요약, 빈 상태 안내, `isDemo` 표시) |
+| `price-calculator-view.tsx` | 헤더·예시 데이터 배지·탭 3개(시세 계산 활성, 예산 우선/조건 우선 비활성 준비 중)·2열 반응형 배치·출처/안내 푸터를 묶은 전체 뷰 |
 | `index.ts` | 위 컴포넌트·포맷터·타입 barrel export (`@/components/price-calculator`) |
 
 ### `PriceCalculatorView` 주요 Props

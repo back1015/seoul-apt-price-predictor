@@ -42,6 +42,6 @@ export function calculateDemoPrices({ gu, area, floor, builtYear }: AptInput): P
 
     return [
         { id: "demo-a", label: "예시 A", priceManwon: Math.round(price) },
-        { id: "demo-b", label: "예시 B", priceManwon: Math.round(price * 1.04) },
+        { id: "demo-b", label: "예시 B", priceManwon: Math.round(price * 1.04), highlight: true },
     ];
 }
