@@ -213,29 +213,38 @@ export function PriceInputForm({
     }
 
     return (
-        <Card>
+        <Card className="rounded-2xl shadow-sm">
             <CardHeader>
-                <CardTitle>아파트 조건 입력</CardTitle>
-                <CardDescription>
-                    자치구, 전용면적, 층수, 준공연도를 입력해 예상 거래가를 확인해 보세요.
+                <CardTitle className="text-lg font-bold tracking-tight">아파트 조건 입력</CardTitle>
+                <CardDescription className="text-sm">
+                    자치구, 전용면적, 층수, 준공연도를 선택해 주세요.
                 </CardDescription>
             </CardHeader>
             <CardContent>
                 <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
                     <div className="flex flex-col gap-2">
-                        <Label htmlFor="apt-gu">자치구</Label>
+                        <Label htmlFor="apt-gu" className="text-sm font-semibold">
+                            자치구
+                        </Label>
                         <Select value={value.gu} onValueChange={handleGuChange} disabled={disabled}>
                             <SelectTrigger
                                 id="apt-gu"
-                                className="w-full"
+                                className="h-12 min-h-12 w-full rounded-md px-3.5 text-base font-medium"
                                 aria-invalid={Boolean(errors.gu)}
                                 aria-describedby={errors.gu ? "apt-gu-error" : "apt-gu-help"}
                             >
                                 <SelectValue placeholder="자치구를 선택하세요" />
                             </SelectTrigger>
-                            <SelectContent>
+                            <SelectContent
+                                position="popper"
+                                className="w-[var(--radix-select-trigger-width)]"
+                                style={{
+                                    maxHeight:
+                                        "min(320px, var(--radix-select-content-available-height))",
+                                }}
+                            >
                                 {guOptions.map((gu) => (
-                                    <SelectItem key={gu} value={gu}>
+                                    <SelectItem key={gu} value={gu} className="min-h-11">
                                         {gu}
                                     </SelectItem>
                                 ))}
@@ -253,29 +262,9 @@ export function PriceInputForm({
                     </div>
 
                     <div className="flex flex-col gap-2">
-                        <div className="flex items-center justify-between gap-2">
-                            <Label htmlFor="apt-area">전용면적 (㎡)</Label>
-                            {validPresets.length > 0 && (
-                                <div className="flex flex-wrap gap-1.5">
-                                    {validPresets.map((preset) => (
-                                        <Button
-                                            key={preset}
-                                            type="button"
-                                            variant={
-                                                parseNumber(areaText) === preset
-                                                    ? "secondary"
-                                                    : "outline"
-                                            }
-                                            size="xs"
-                                            disabled={disabled}
-                                            onClick={() => handleAreaChange(String(preset))}
-                                        >
-                                            {preset}㎡
-                                        </Button>
-                                    ))}
-                                </div>
-                            )}
-                        </div>
+                        <Label htmlFor="apt-area" className="text-sm font-semibold">
+                            전용면적 (㎡)
+                        </Label>
                         <Input
                             id="apt-area"
                             type="number"
@@ -286,9 +275,37 @@ export function PriceInputForm({
                             value={areaText}
                             disabled={disabled}
                             onChange={(e) => handleAreaChange(e.target.value)}
+                            className="h-12 min-h-12 rounded-md px-3.5 font-num text-base font-medium tabular-nums"
                             aria-invalid={Boolean(errors.area)}
                             aria-describedby={errors.area ? "apt-area-error" : "apt-area-help"}
                         />
+                        {validPresets.length > 0 && (
+                            <div
+                                className="grid grid-cols-3 gap-2"
+                                role="group"
+                                aria-label="전용면적 빠른 선택"
+                            >
+                                {validPresets.map((preset) => {
+                                    const isActive = parseNumber(areaText) === preset;
+                                    return (
+                                        <Button
+                                            key={preset}
+                                            type="button"
+                                            variant="outline"
+                                            disabled={disabled}
+                                            onClick={() => handleAreaChange(String(preset))}
+                                            className={
+                                                isActive
+                                                    ? "min-h-11 rounded-[10px] border-primary bg-accent font-num text-sm font-semibold text-primary tabular-nums hover:bg-accent hover:text-primary"
+                                                    : "min-h-11 rounded-[10px] font-num text-sm font-semibold tabular-nums hover:border-primary hover:text-primary"
+                                            }
+                                        >
+                                            {preset}㎡
+                                        </Button>
+                                    );
+                                })}
+                            </div>
+                        )}
                         {errors.area ? (
                             <p
                                 id="apt-area-error"
@@ -304,9 +321,11 @@ export function PriceInputForm({
                         )}
                     </div>
 
-                    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         <div className="flex flex-col gap-2">
-                            <Label htmlFor="apt-floor">층수 (층)</Label>
+                            <Label htmlFor="apt-floor" className="text-sm font-semibold">
+                                층수 (층)
+                            </Label>
                             <Input
                                 id="apt-floor"
                                 type="number"
@@ -317,6 +336,7 @@ export function PriceInputForm({
                                 value={floorText}
                                 disabled={disabled}
                                 onChange={(e) => handleFloorChange(e.target.value)}
+                                className="h-12 min-h-12 rounded-md px-3.5 font-num text-base font-medium tabular-nums"
                                 aria-invalid={Boolean(errors.floor)}
                                 aria-describedby={
                                     errors.floor ? "apt-floor-error" : "apt-floor-help"
@@ -332,14 +352,15 @@ export function PriceInputForm({
                                 </p>
                             ) : (
                                 <p id="apt-floor-help" className="text-xs text-muted-foreground">
-                                    입력 범위: {bounds.floor.min}층 ~ {bounds.floor.max}층 (지하는
-                                    음수)
+                                    범위: {bounds.floor.min}층 ~ {bounds.floor.max}층 (지하 음수)
                                 </p>
                             )}
                         </div>
 
                         <div className="flex flex-col gap-2">
-                            <Label htmlFor="apt-built-year">준공연도 (년)</Label>
+                            <Label htmlFor="apt-built-year" className="text-sm font-semibold">
+                                준공연도 (년)
+                            </Label>
                             <Input
                                 id="apt-built-year"
                                 type="number"
@@ -350,6 +371,7 @@ export function PriceInputForm({
                                 value={builtYearText}
                                 disabled={disabled}
                                 onChange={(e) => handleBuiltYearChange(e.target.value)}
+                                className="h-12 min-h-12 rounded-md px-3.5 font-num text-base font-medium tabular-nums"
                                 aria-invalid={Boolean(errors.builtYear)}
                                 aria-describedby={
                                     errors.builtYear
@@ -370,15 +392,19 @@ export function PriceInputForm({
                                     id="apt-built-year-help"
                                     className="text-xs text-muted-foreground"
                                 >
-                                    입력 범위: {bounds.builtYear.min}년 ~ {bounds.builtYear.max}년
+                                    범위: {bounds.builtYear.min}년 ~ {bounds.builtYear.max}년
                                 </p>
                             )}
                         </div>
                     </div>
 
                     {onSubmit && (
-                        <Button type="submit" className="w-full" disabled={disabled || !isValid}>
-                            <Calculator className="size-4" />
+                        <Button
+                            type="submit"
+                            className="mt-1 min-h-[52px] w-full rounded-md text-base font-bold"
+                            disabled={disabled || !isValid}
+                        >
+                            <Calculator className="size-4" aria-hidden="true" />
                             시세 계산하기
                         </Button>
                     )}
