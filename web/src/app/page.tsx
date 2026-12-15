@@ -32,6 +32,7 @@ export default function Home() {
                 bounds={DEMO_BOUNDS}
                 value={input}
                 onChange={handleInputChange}
+                onInvalidInput={() => setPredictions([])}
                 onSubmit={handleSubmit}
                 areaPresets={AREA_PRESETS}
                 predictions={predictions}
