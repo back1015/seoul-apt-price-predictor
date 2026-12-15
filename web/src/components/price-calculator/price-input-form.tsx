@@ -22,6 +22,7 @@ export interface PriceInputFormProps {
     bounds: InputBounds;
     value: AptInput;
     onChange: (next: AptInput) => void;
+    onInvalidInput?: () => void;
     onSubmit?: (validInput: AptInput) => void;
     areaPresets?: readonly number[];
     disabled?: boolean;
@@ -105,6 +106,7 @@ export function PriceInputForm({
     bounds,
     value,
     onChange,
+    onInvalidInput,
     onSubmit,
     areaPresets,
     disabled = false,
@@ -167,6 +169,8 @@ export function PriceInputForm({
             nextArea <= bounds.area.max
         ) {
             onChange({ ...value, area: nextArea });
+        } else {
+            onInvalidInput?.();
         }
     }
 
@@ -180,6 +184,8 @@ export function PriceInputForm({
             nextFloor <= bounds.floor.max
         ) {
             onChange({ ...value, floor: nextFloor });
+        } else {
+            onInvalidInput?.();
         }
     }
 
@@ -193,6 +199,8 @@ export function PriceInputForm({
             nextBuiltYear <= bounds.builtYear.max
         ) {
             onChange({ ...value, builtYear: nextBuiltYear });
+        } else {
+            onInvalidInput?.();
         }
     }
 

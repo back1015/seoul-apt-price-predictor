@@ -38,6 +38,7 @@ npm run format                           # Prettier 포맷 정리 (들여쓰기 
 - `guOptions`: 자치구 드롭다운 목록 (`readonly string[]`)
 - `bounds`: 전용면적·층수·준공연도의 `{ min, max }` 범위 (`InputBounds`)
 - `value` / `onChange`: 현재 입력값(`AptInput`)과 유효한 값 변경 콜백
+- `onInvalidInput?`: 숫자 입력칸에 빈칸·범위 밖 등 유효하지 않은 값이 입력되어 `onChange`가 호출되지 않을 때 실행되는 콜백
 - `onSubmit?`: 모든 입력이 유효할 때 실행되는 계산 제출 콜백
 - `areaPresets?`: 전용면적 빠른 선택 버튼 목록 (`readonly number[]`)
 - `predictions`: 결과 카드에 표시할 예측 결과 배열 (`readonly PredictionResult[]`)
