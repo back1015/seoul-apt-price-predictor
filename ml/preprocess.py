@@ -78,7 +78,13 @@ def split_by_date(
     df: pd.DataFrame, valid_months: int = VALID_MONTHS
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """무작위가 아니라 날짜순 분할: 마지막 valid_months 개월 = 검증."""
-    raise NotImplementedError
+    ym = df["date"].dt.to_period("M")
+    last_train_ym = ym.max() - valid_months
+
+    train = df[ym <= last_train_ym].copy()
+    valid = df[ym > last_train_ym].copy()
+
+    return train, valid
 
 
 def fit_transform(
