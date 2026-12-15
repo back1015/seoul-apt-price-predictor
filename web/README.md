@@ -15,9 +15,11 @@ npm run format                           # Prettier 포맷 정리 (들여쓰기 
 
 ## 현재 상태
 
-- MVP 1번 탭 **'시세 계산'** UI 컴포넌트 구현 완료 (lint·타입 검사·빌드 통과)
-- 아직 `src/app/page.tsx`에 연결하지 않아 브라우저 화면에는 표시되지 않습니다.
-- `model.json` 연동 전이므로 결과 카드는 `isDemo={true}`일 때 가짜 예시 값 안내를 함께 표시하도록 구성되어 있습니다.
+- 첫 화면(`/`)에 MVP **시세 계산** 화면을 연결했습니다. 서울 25개 자치구를 선택할 수 있고, 입력값이 유효할 때 **시세 계산하기**를 누르면 예시 거래가 두 개가 표시됩니다.
+- `src/app/page.tsx`는 입력값과 제출 결과를 관리하고, `src/lib/demo-prices.ts`의 순수 함수가 입력값에서 예시 거래가를 계산합니다.
+- 계산한 뒤 입력을 바꾸거나, 비우거나, 범위 밖 값을 넣으면 이전 가격을 지우고 안내 문구로 돌아갑니다 (`onChange`·`onInvalidInput`에서 결과 초기화, 브라우저에서 면적 칸으로 확인).
+- 화면에 예시 값임을 표시합니다. 입력 범위는 데모용이며, 실제 모델과 기준월은 모델 연동 단계에서 연결합니다.
+- 전체 ESLint·타입 검사·프로덕션 빌드가 통과했습니다.
 
 ## `src/components/price-calculator/` 컴포넌트 구성
 
@@ -37,6 +39,7 @@ npm run format                           # Prettier 포맷 정리 (들여쓰기 
 - `guOptions`: 자치구 드롭다운 목록 (`readonly string[]`)
 - `bounds`: 전용면적·층수·준공연도의 `{ min, max }` 범위 (`InputBounds`)
 - `value` / `onChange`: 현재 입력값(`AptInput`)과 유효한 값 변경 콜백
+- `onInvalidInput?`: 숫자 입력칸에 빈칸·범위 밖 등 유효하지 않은 값이 입력되어 `onChange`가 호출되지 않을 때 실행되는 콜백
 - `onSubmit?`: 모든 입력이 유효할 때 실행되는 계산 제출 콜백
 - `areaPresets?`: 전용면적 빠른 선택 버튼 목록 (`readonly number[]`)
 - `predictions`: 결과 카드에 표시할 예측 결과 배열 (`readonly PredictionResult[]`)
@@ -44,7 +47,7 @@ npm run format                           # Prettier 포맷 정리 (들여쓰기 
 - `referenceMonth?`: 헤더 배지와 푸터 출처 옆에 표시할 기준 시점 문자열
 - `disabled?` / `emptyMessage?`: 폼 비활성화 여부 / 결과가 비어 있을 때 안내 문구
 
-> 콜백 props가 포함되어 있으므로 `page.tsx`에 연결할 때는 부모 Client Component에서 상태와 핸들러를 전달해야 합니다.
+> Client Component인 `page.tsx`가 상태와 콜백을 전달합니다.
 
 ## 추가한 shadcn/ui 컴포넌트 (`src/components/ui/`)
 
@@ -54,5 +57,4 @@ npm run format                           # Prettier 포맷 정리 (들여쓰기 
 
 ## 남은 일 (코덱 담당: `src/app/`, `src/lib/`)
 
-- `src/app/page.tsx`에 `PriceCalculatorView` 연결 (초기 상태·구 목록·입력 범위·임시 예시 값 전달)
 - `src/lib/`에서 `model.json` 로드 및 전처리·순전파 추론 구현 후 `PredictionResult[]`로 연결

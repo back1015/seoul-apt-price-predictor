@@ -10,6 +10,7 @@ export interface PriceCalculatorViewProps {
     bounds: InputBounds;
     value: AptInput;
     onChange: (next: AptInput) => void;
+    onInvalidInput?: () => void;
     onSubmit?: (validInput: AptInput) => void;
     areaPresets?: readonly number[];
     predictions: readonly PredictionResult[];
@@ -24,6 +25,7 @@ export function PriceCalculatorView({
     bounds,
     value,
     onChange,
+    onInvalidInput,
     onSubmit,
     areaPresets,
     predictions,
@@ -60,6 +62,7 @@ export function PriceCalculatorView({
                         bounds={bounds}
                         value={value}
                         onChange={onChange}
+                        onInvalidInput={onInvalidInput}
                         onSubmit={onSubmit}
                         areaPresets={areaPresets}
                         disabled={disabled}
