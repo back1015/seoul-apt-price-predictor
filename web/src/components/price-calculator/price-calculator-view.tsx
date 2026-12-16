@@ -6,14 +6,21 @@ import { Separator } from "@/components/ui/separator";
 import { AreaPriceChart } from "./area-price-chart";
 import { PriceInputForm } from "./price-input-form";
 import { PriceResultCards } from "./price-result-cards";
-import type { AptInput, AreaCurveData, InputBounds, PredictionResult } from "./types";
+import type {
+    AptInput,
+    AreaCurveData,
+    InputBounds,
+    InputField,
+    NumericInputField,
+    PredictionResult,
+} from "./types";
 
 export interface PriceCalculatorViewProps {
     guOptions: readonly string[];
     bounds: InputBounds;
     value: AptInput;
-    onChange: (next: AptInput) => void;
-    onInvalidInput?: () => void;
+    onChange: (next: AptInput, field: InputField) => void;
+    onInvalidInput?: (field: NumericInputField) => void;
     onSubmit?: (validInput: AptInput) => void;
     areaPresets?: readonly number[];
     predictions: readonly PredictionResult[];
@@ -132,7 +139,13 @@ export function PriceCalculatorView({
                         emptyMessage={emptyMessage}
                         conditionSummary={conditionSummary}
                     />
-                    {areaCurve && <AreaPriceChart data={areaCurve} />}
+                    {areaCurve && (
+                        <AreaPriceChart
+                            data={areaCurve}
+                            onAreaSelect={(area) => onChange({ ...value, area }, "area")}
+                            disabled={disabled}
+                        />
+                    )}
                 </div>
             </section>
 
