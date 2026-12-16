@@ -14,6 +14,8 @@ export type {
     AreaCurvePoint,
     AreaCurveSeries,
     InputBounds,
+    InputField,
+    NumericInputField,
     NumericRange,
     PredictionResult,
 } from "./types";

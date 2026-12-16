@@ -27,7 +27,7 @@ public/model.json → 규격 검사 → 입력을 숫자 30개로 변환 → 가
 | 파일 | 역할 |
 | --- | --- |
 | `src/app/page.tsx` | 서버 컴포넌트. 빌드할 때 `model.json`을 읽고 검사 |
-| `src/app/price-calculator.tsx` | 클라이언트 컴포넌트. 입력값과 결과 상태 관리 |
+| `src/app/price-calculator.tsx` | 클라이언트 컴포넌트. 입력값과 계산 상태(`idle`·`live`·`invalid-area`) 관리. 가격과 곡선은 상태에 저장하지 않고 입력값에서 바로 계산 |
 | `src/lib/model.ts` | `model.json` 타입과 규격 검사 (`schema_version`, 피처, 스케일러, 가중치 길이) |
 | `src/lib/preprocess.ts` | 입력 → 피처 벡터. `ml/verify.py`의 `build_vector`와 같은 계산 |
 | `src/lib/predict.ts` | 모델 종류별 실행기와 만원 단위 복원 |
@@ -44,6 +44,7 @@ public/model.json → 규격 검사 → 입력을 숫자 30개로 변환 → 가
 | 건물 나이는 0 이상 | 학습 전처리와 똑같이 맞춤 |
 | 입력 범위는 실제 거래 데이터의 최소·최대 | 면적 10.78~317.36㎡, 층 -2~68, 준공연도 1961~2026. 지금은 `price-calculator.tsx`의 상수 |
 | 면적별 곡선은 30~150㎡만 표시 | 검증 데이터에서 60~85㎡는 절대 오차 중앙값이 22.5%로 가장 작지만, 30㎡ 이하와 150㎡ 초과는 실제보다 50% 넘게 비싸게 예측함 (중앙값). 전체 거래의 94%가 이 범위. 범위 밖 면적을 넣으면 가격은 보여 주고 그래프에 안내 문구 표시 |
+| 첫 계산 뒤 면적만 바꾸면 바로 다시 계산 | 면적을 비교할 때마다 결과가 사라지고 버튼을 다시 눌러야 해서 불편했음. 구·층·준공연도를 바꾸면 결과를 비우고 다시 계산 버튼을 누르게 함 |
 
 ## 배포
 
@@ -64,7 +65,9 @@ Vercel에 배포했습니다: https://apt-price-calculator.vercel.app
 - 타입 검사, ESLint, 프로덕션 빌드 통과. 첫 화면은 정적 페이지로 생성
 - 빌드한 화면을 크롬에서 조작해 확인
     - 마포구 10층 2010년 준공: 84㎡ 약 16억 661만원, 59㎡ 약 11억 8,722만원. Python 계산과 같은 값
-    - 입력을 바꾸면 이전 가격과 곡선이 함께 지워지고, 입력 범위 밖 면적은 계산을 막고 안내 문구 표시
+    - 계산 뒤 입력 폼이나 그래프 아래에서 59·84·114㎡를 누르면 가격, 곡선의 현재 면적, 입력칸이 함께 바뀌고 차트는 다시 만들어지지 않음
+    - 면적을 비우거나 범위 밖 값을 넣으면 결과를 숨기고, 올바른 면적을 넣으면 자동으로 다시 표시
+    - 준공연도를 바꾸거나 층을 비우면 결과를 지우고, 다시 계산하기 전에는 면적을 바꿔도 표시하지 않음. 면적이 빈칸일 때 층을 같은 값(`10.0`)으로 다시 써도 이전 가격이 나오지 않음
     - 1200px와 390px 화면에서 곡선 표시, 가로 넘침 없음. 30·84·150㎡의 현재 면적 표시와 200㎡의 안내 문구 확인
 - 배포된 사이트에서도 같은 조작으로 같은 예측가 확인 (면적별 곡선 추가 전)
 
@@ -79,19 +82,19 @@ Vercel에 배포했습니다: https://apt-price-calculator.vercel.app
 | `price-input-form.tsx` | 자치구·전용면적·층수·준공연도 입력 폼 (빈칸·범위 초과 시 입력칸 아래 안내 및 계산 차단, 라벨·`aria-invalid`·`aria-describedby`·`role="alert"` 적용, 44px 이상 터치 영역) |
 | `price-result-cards.tsx` | 대표 예측(`highlight: true` 또는 첫 번째 항목)을 큰 남색 히어로 카드에, 나머지를 비교 카드에 표시 (두 예측 차이 요약, 빈 상태 안내, `isDemo` 표시) |
 | `price-calculator-view.tsx` | 헤더·예시 데이터 배지·탭 3개(시세 계산 활성, 예산 우선/조건 우선 비활성 준비 중)·2열 반응형 배치·출처/안내 푸터를 묶은 전체 뷰 |
-| `area-price-chart.tsx` | 면적별 가격 곡선(Recharts)과 주요 면적 요약 칸. 시리즈 수에 맞춰 선이 늘어나고, 현재 면적을 점선과 점으로 표시 |
+| `area-price-chart.tsx` | 면적별 가격 곡선(Recharts)과 주요 면적 요약 버튼(`onAreaSelect`가 있을 때만 누를 수 있음). 시리즈 수에 맞춰 선이 늘어나고, 현재 면적을 점선과 점으로 표시 |
 | `index.ts` | 위 컴포넌트·포맷터·타입 barrel export (`@/components/price-calculator`) |
 
 ### `PriceCalculatorView` 주요 Props
 
 - `guOptions`: 자치구 드롭다운 목록 (`readonly string[]`)
 - `bounds`: 전용면적·층수·준공연도의 `{ min, max }` 범위 (`InputBounds`)
-- `value` / `onChange`: 현재 입력값(`AptInput`)과 유효한 값 변경 콜백
-- `onInvalidInput?`: 숫자 입력칸에 빈칸·범위 밖 등 유효하지 않은 값이 입력되어 `onChange`가 호출되지 않을 때 실행되는 콜백
+- `value` / `onChange`: 현재 입력값(`AptInput`)과 유효한 값 변경 콜백. 바뀐 칸을 `"gu" | "area" | "floor" | "builtYear"`로 함께 전달
+- `onInvalidInput?`: 숫자 입력칸에 빈칸·범위 밖 등 유효하지 않은 값이 입력되어 `onChange`가 호출되지 않을 때 실행되는 콜백. 어느 칸인지 `"area" | "floor" | "builtYear"`로 전달
 - `onSubmit?`: 모든 입력이 유효할 때 실행되는 계산 제출 콜백
 - `areaPresets?`: 전용면적 빠른 선택 버튼 목록 (`readonly number[]`)
 - `predictions`: 결과 카드에 표시할 예측 결과 배열 (`readonly PredictionResult[]`)
-- `areaCurve?`: 면적별 곡선 데이터 (`AreaCurveData`). 없으면 그래프를 표시하지 않음
+- `areaCurve?`: 면적별 곡선 데이터 (`AreaCurveData`). 없으면 그래프를 표시하지 않음. 요약 버튼을 누르면 `onChange`에 새 면적을 전달
 - `isDemo?`: `true`이면 예시 데이터 배지 및 안내 표시 (지금은 쓰지 않음)
 - `referenceMonth?`: 헤더 배지와 푸터 출처 옆에 표시할 기준 시점 문자열
 - `disabled?` / `emptyMessage?`: 폼 비활성화 여부 / 결과가 비어 있을 때 안내 문구

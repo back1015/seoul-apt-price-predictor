@@ -18,6 +18,8 @@ import type { AreaCurveData, AreaCurvePoint } from "./types";
 
 export interface AreaPriceChartProps {
     data: AreaCurveData;
+    onAreaSelect?: (area: number) => void;
+    disabled?: boolean;
 }
 
 const DEFAULT_SUMMARY_AREAS = [59, 84, 114] as const;
@@ -141,7 +143,7 @@ function AreaCurveTooltip({ active, label, payload, seriesMeta }: CustomTooltipP
     );
 }
 
-export function AreaPriceChart({ data }: AreaPriceChartProps) {
+export function AreaPriceChart({ data, onAreaSelect, disabled = false }: AreaPriceChartProps) {
     const { currentArea, series, points, summaryAreas = DEFAULT_SUMMARY_AREAS } = data;
 
     const sortedPoints = React.useMemo(() => [...points].sort((a, b) => a.area - b.area), [points]);
@@ -187,12 +189,44 @@ export function AreaPriceChart({ data }: AreaPriceChartProps) {
         [sortedPoints, series],
     );
 
+    const minArea = sortedPoints[0]?.area ?? 0;
+    const maxArea = sortedPoints[sortedPoints.length - 1]?.area ?? 0;
+    const span = maxArea - minArea;
+    const referenceLabelAnchor: "start" | "middle" | "end" =
+        span > 0 && currentArea <= minArea + span * 0.22
+            ? "start"
+            : span > 0 && currentArea >= maxArea - span * 0.22
+              ? "end"
+              : "middle";
+    const currentAreaLabelText = `현재 ${formatArea(currentArea)}㎡`;
+
+    const renderReferenceLabel = React.useCallback(
+        (props: { viewBox?: { x?: number; y?: number } }) => {
+            const x = props.viewBox?.x;
+            const y = props.viewBox?.y;
+            if (typeof x !== "number" || typeof y !== "number") {
+                return null;
+            }
+            return (
+                <text
+                    x={x}
+                    y={y - 10}
+                    textAnchor={referenceLabelAnchor}
+                    fill="var(--hero)"
+                    fontSize={12}
+                    fontWeight={700}
+                >
+                    {currentAreaLabelText}
+                </text>
+            );
+        },
+        [currentAreaLabelText, referenceLabelAnchor],
+    );
+
     if (series.length === 0 || sortedPoints.length === 0) {
         return null;
     }
 
-    const minArea = sortedPoints[0].area;
-    const maxArea = sortedPoints[sortedPoints.length - 1].area;
     const isCurrentInRange = currentArea >= minArea && currentArea <= maxArea;
 
     const xTicks = Array.from(
@@ -202,15 +236,6 @@ export function AreaPriceChart({ data }: AreaPriceChartProps) {
             ),
         ),
     ).sort((a, b) => a - b);
-
-    const span = maxArea - minArea;
-    const referenceLabelAnchor: "start" | "middle" | "end" =
-        span > 0 && currentArea <= minArea + span * 0.22
-            ? "start"
-            : span > 0 && currentArea >= maxArea - span * 0.22
-              ? "end"
-              : "middle";
-    const currentAreaLabelText = `현재 ${formatArea(currentArea)}㎡`;
 
     const summaryRows = summaryAreas.map((area) => ({
         area,
@@ -334,25 +359,7 @@ export function AreaPriceChart({ data }: AreaPriceChartProps) {
                                 stroke="var(--hero)"
                                 strokeWidth={1.5}
                                 strokeDasharray="4 4"
-                                label={(props: { viewBox?: { x?: number; y?: number } }) => {
-                                    const x = props.viewBox?.x;
-                                    const y = props.viewBox?.y;
-                                    if (typeof x !== "number" || typeof y !== "number") {
-                                        return null;
-                                    }
-                                    return (
-                                        <text
-                                            x={x}
-                                            y={y - 10}
-                                            textAnchor={referenceLabelAnchor}
-                                            fill="var(--hero)"
-                                            fontSize={12}
-                                            fontWeight={700}
-                                        >
-                                            {currentAreaLabelText}
-                                        </text>
-                                    );
-                                }}
+                                label={renderReferenceLabel}
                             />
                         )}
 
@@ -408,62 +415,89 @@ export function AreaPriceChart({ data }: AreaPriceChartProps) {
                     className="grid grid-cols-1 gap-3 border-t pt-5 sm:grid-cols-3"
                     aria-label="주요 면적별 예상 가격 요약"
                 >
-                    {summaryRows.map((row) => (
-                        <div
-                            key={row.area}
-                            className={
-                                row.isSelected
-                                    ? "flex flex-col gap-2 rounded-md border border-primary bg-accent px-4 py-3.5"
-                                    : "flex flex-col gap-2 rounded-md border bg-muted/40 px-4 py-3.5"
-                            }
-                        >
-                            <div className="flex items-center justify-between gap-2">
-                                <span
+                    {summaryRows.map((row) => {
+                        const cardContent = (
+                            <>
+                                <div className="flex w-full items-center justify-between gap-2">
+                                    <span
+                                        className={
+                                            row.isSelected
+                                                ? "font-num text-sm font-bold text-primary tabular-nums"
+                                                : "font-num text-sm font-bold text-foreground tabular-nums"
+                                        }
+                                    >
+                                        {formatArea(row.area)}㎡
+                                    </span>
+                                    {row.isSelected && (
+                                        <span className="rounded-full border border-primary/30 bg-card px-2 py-0.5 text-[11px] font-bold text-primary">
+                                            현재 선택
+                                        </span>
+                                    )}
+                                </div>
+
+                                <div className="flex w-full flex-col gap-2">
+                                    {row.values.map((entry) => (
+                                        <div
+                                            key={entry.id}
+                                            className="flex flex-row items-center justify-between gap-2 text-[13px] sm:flex-col sm:items-start sm:gap-0.5"
+                                        >
+                                            <span className="inline-flex items-center gap-1.5 font-semibold whitespace-nowrap text-muted-foreground">
+                                                <span
+                                                    className={
+                                                        entry.isSquare
+                                                            ? "size-2 shrink-0 rounded-[2px]"
+                                                            : "size-2 shrink-0 rounded-full"
+                                                    }
+                                                    style={{ backgroundColor: entry.color }}
+                                                    aria-hidden="true"
+                                                />
+                                                {entry.label}
+                                            </span>
+                                            <span className="font-num font-bold whitespace-nowrap text-foreground tabular-nums">
+                                                {entry.priceManwon !== null
+                                                    ? formatPriceManwon(entry.priceManwon, {
+                                                          prefix: "",
+                                                      })
+                                                    : "-"}
+                                            </span>
+                                        </div>
+                                    ))}
+                                </div>
+                            </>
+                        );
+
+                        if (onAreaSelect) {
+                            return (
+                                <button
+                                    key={row.area}
+                                    type="button"
+                                    aria-pressed={row.isSelected}
+                                    disabled={disabled}
+                                    onClick={() => onAreaSelect(row.area)}
                                     className={
                                         row.isSelected
-                                            ? "font-num text-sm font-bold text-primary tabular-nums"
-                                            : "font-num text-sm font-bold text-foreground tabular-nums"
+                                            ? "flex min-h-11 w-full cursor-pointer flex-col gap-2 rounded-md border-2 border-primary bg-accent px-4 py-3.5 text-left transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+                                            : "flex min-h-11 w-full cursor-pointer flex-col gap-2 rounded-md border bg-muted/40 px-4 py-3.5 text-left transition-colors hover:border-primary/60 hover:bg-muted/70 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60"
                                     }
                                 >
-                                    {formatArea(row.area)}㎡
-                                </span>
-                                {row.isSelected && (
-                                    <span className="rounded-full border border-primary/30 bg-card px-2 py-0.5 text-[11px] font-bold text-primary">
-                                        현재 선택
-                                    </span>
-                                )}
-                            </div>
+                                    {cardContent}
+                                </button>
+                            );
+                        }
 
-                            <div className="flex flex-col gap-2">
-                                {row.values.map((entry) => (
-                                    <div
-                                        key={entry.id}
-                                        className="flex flex-row items-center justify-between gap-2 text-[13px] sm:flex-col sm:items-start sm:gap-0.5"
-                                    >
-                                        <span className="inline-flex items-center gap-1.5 font-semibold whitespace-nowrap text-muted-foreground">
-                                            <span
-                                                className={
-                                                    entry.isSquare
-                                                        ? "size-2 shrink-0 rounded-[2px]"
-                                                        : "size-2 shrink-0 rounded-full"
-                                                }
-                                                style={{ backgroundColor: entry.color }}
-                                                aria-hidden="true"
-                                            />
-                                            {entry.label}
-                                        </span>
-                                        <span className="font-num font-bold whitespace-nowrap text-foreground tabular-nums">
-                                            {entry.priceManwon !== null
-                                                ? formatPriceManwon(entry.priceManwon, {
-                                                      prefix: "",
-                                                  })
-                                                : "-"}
-                                        </span>
-                                    </div>
-                                ))}
+                        return (
+                            <div
+                                key={row.area}
+                                className={
+                                    row.isSelected
+                                        ? "flex flex-col gap-2 rounded-md border-2 border-primary bg-accent px-4 py-3.5"
+                                        : "flex flex-col gap-2 rounded-md border bg-muted/40 px-4 py-3.5"
+                                }
+                            >
+                                {cardContent}
                             </div>
-                        </div>
-                    ))}
+                        );
+                    })}
                 </div>
             )}
         </article>
