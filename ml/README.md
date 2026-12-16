@@ -1,6 +1,6 @@
 # ml/ — 데이터 수집과 모델 학습
 
-데이터 수집, 전처리, 기준 모델(선형회귀)까지 끝났고, 다음은 `model.json` 내보내기(6단계)예요. 남은 함수의 `TODO`를 채워 가며 완성합니다.
+데이터 수집부터 기준 모델(선형회귀), `model.json` 만들기까지 끝났고, 다음은 재현 확인(`verify.py`)이에요. 남은 함수의 `TODO`를 채워 가며 완성합니다.
 
 ## 준비
 
@@ -63,8 +63,8 @@ python verify.py    # 6단계: model.json만으로 순전파 → 기대값과 �
 - [ ] 과적합 잡기 — Dropout, weight_decay, 조기 종료 (하나씩 바꾸고 기록)
 
 **6. 내보내기**
-- [ ] `export.py` `build_model_json()`
-- [ ] `train.py`에 테스트 입력 3~5개 + 기대값
+- [x] `export.py` `build_model_json()` — 전처리 정보, 가중치, 점수, 테스트를 `model.json` 하나로 조립
+- [x] `train.py`에 테스트 입력 5개 + 기대값(log1p) — 웹이 거래 시점을 기준 달로 고정하므로 기준 달(2026-10) 거래에서만 뽑음
 - [ ] `verify.py` — NumPy 순전파로 OK 확인
 
 ## 파일과 역할

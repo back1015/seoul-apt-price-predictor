@@ -6,7 +6,7 @@
 
 import numpy as np
 
-from config import MODEL_JSON, RAW_CSV
+from config import MODEL_JSON, RANDOM_SEED, RAW_CSV
 from evaluate import evaluate, rmsle
 from export import build_model_json, save_model_json
 from models.linear import LinearModel
@@ -33,7 +33,20 @@ def main() -> None:
         scores[model.type] = evaluate(model, X_valid, y_valid)
         print(f"{model.type:>6} valid RMSLE: {scores[model.type]:.4f}")
 
-    tests = []  # TODO: 테스트 입력 3~5개 + 모델별 기대 예측값
+    # 웹과 같은 조건이 되도록 기준 달 거래에서만 테스트 입력을 뽑는다
+    valid_df = valid_df.reset_index(drop=True)
+    latest = valid_df[valid_df["date"].dt.strftime("%Y-%m") == spec.reference_ym]
+    sample = latest.sample(5, random_state=RANDOM_SEED)
+    inputs = sample[["gu", "area", "floor", "built_year"]].to_dict("records")
+
+    tests = [
+        {
+            "input": row,
+            "expected": {m.type: float(m.predict(X_valid[[i]])[0]) for m in models},
+        }
+        for i, row in zip(sample.index, inputs)
+    ]
+
     save_model_json(build_model_json(spec, models, scores, tests), MODEL_JSON)
     print(f"saved → {MODEL_JSON}")
 
