@@ -2,6 +2,7 @@ import { APARTMENT_FLOOR_ROWS, getLitFloorRow } from "@/lib/apartment-floor";
 
 export interface ApartmentIllustrationProps {
     floor?: number;
+    className: string;
 }
 
 const CENTER_ROWS = Array.from({ length: APARTMENT_FLOOR_ROWS }, (_, index) => index);
@@ -9,16 +10,12 @@ const CENTER_COLS = [0, 1, 2] as const;
 const LEFT_ROWS = Array.from({ length: 8 }, (_, index) => index);
 const LEFT_COLS = [0, 1] as const;
 
-export function ApartmentIllustration({ floor }: ApartmentIllustrationProps) {
+export function ApartmentIllustration({ floor, className }: ApartmentIllustrationProps) {
     const litRow = getLitFloorRow(floor);
     const litRowIndex = litRow !== null ? APARTMENT_FLOOR_ROWS - litRow : -1;
 
     return (
-        <svg
-            viewBox="0 0 170 190"
-            aria-hidden="true"
-            className="pointer-events-none absolute right-3 bottom-0 h-[112px] w-auto sm:right-5 sm:h-[190px]"
-        >
+        <svg viewBox="0 0 170 190" aria-hidden="true" className={className}>
             <g fill="var(--hero-building)">
                 <rect x={0} y={80} width={58} height={110} />
                 <rect x={66} y={14} width={74} height={176} />

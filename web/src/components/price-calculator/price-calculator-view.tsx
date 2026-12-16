@@ -59,7 +59,6 @@ export function PriceCalculatorView({
     theme,
     onThemeToggle,
 }: PriceCalculatorViewProps) {
-    const conditionSummary = `${value.gu} · ${formatArea(value.area)} · ${value.floor}층 · ${value.builtYear}년`;
     const conditionItems: readonly ConditionItem[] = [
         { kind: "gu", text: value.gu },
         { kind: "area", text: formatArea(value.area) },
@@ -110,7 +109,7 @@ export function PriceCalculatorView({
 
             <nav
                 aria-label="계산기 메뉴"
-                className="grid w-full grid-cols-3 gap-1.5 rounded-2xl border bg-card p-1.5 shadow-xs sm:inline-flex sm:w-fit sm:rounded-full"
+                className="grid w-full grid-cols-3 gap-1.5 rounded-lg border bg-card p-1.5 sm:inline-flex sm:w-fit sm:rounded-full"
             >
                 <button
                     type="button"
@@ -156,9 +155,10 @@ export function PriceCalculatorView({
                         predictions={predictions}
                         isDemo={isDemo}
                         emptyMessage={emptyMessage}
-                        conditionSummary={conditionSummary}
                         conditionItems={conditionItems}
                         floor={value.floor}
+                        guMap={guMap}
+                        selectedGu={value.gu}
                     />
                     {areaCurve && (
                         <AreaPriceChart

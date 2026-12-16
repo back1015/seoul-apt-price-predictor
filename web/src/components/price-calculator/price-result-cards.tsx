@@ -5,7 +5,8 @@ import { Badge } from "@/components/ui/badge";
 import { AnimatedPrice } from "./animated-price";
 import { ApartmentIllustration } from "./apartment-illustration";
 import { formatPriceManwon } from "./format-price";
-import type { ConditionItem, ConditionItemKind, PredictionResult } from "./types";
+import { SeoulGuMapSvg, type SeoulGuMapColors } from "./gu-location-map";
+import type { ConditionItem, ConditionItemKind, GuMapData, PredictionResult } from "./types";
 
 const CONDITION_ICONS: Record<ConditionItemKind, typeof MapPin> = {
     gu: MapPin,
@@ -18,10 +19,20 @@ export interface PriceResultCardsProps {
     predictions: readonly PredictionResult[];
     isDemo?: boolean;
     emptyMessage?: string;
-    conditionSummary?: string;
     conditionItems?: readonly ConditionItem[];
     floor?: number;
+    guMap?: GuMapData;
+    selectedGu?: string;
 }
+
+const HERO_MAP_COLORS: SeoulGuMapColors = {
+    landFill: "rgba(255, 255, 255, 0.14)",
+    landStroke: "rgba(255, 255, 255, 0.28)",
+    riverStroke: "rgba(191, 219, 254, 0.55)",
+    selectedFill: "#fde68a",
+    selectedStroke: "#ffffff",
+    selectedStrokeWidth: 2.2,
+};
 
 function hasValidPrice(item: PredictionResult): item is PredictionResult & { priceManwon: number } {
     return item.priceManwon !== null && Number.isFinite(item.priceManwon);
@@ -31,14 +42,15 @@ export function PriceResultCards({
     predictions,
     isDemo = false,
     emptyMessage = "조건을 입력하면 예상 거래가가 표시됩니다.",
-    conditionSummary,
     conditionItems,
     floor,
+    guMap,
+    selectedGu,
 }: PriceResultCardsProps) {
     if (predictions.length === 0) {
         return (
             <div aria-live="polite" className="flex flex-1 flex-col gap-5">
-                <div className="flex flex-1 flex-col gap-4 rounded-2xl border bg-card p-6 shadow-sm">
+                <div className="flex flex-1 flex-col gap-4 rounded-lg border bg-card p-6">
                     {isDemo && (
                         <div className="flex justify-end">
                             <span className="text-xs font-bold text-demo-foreground">
@@ -49,7 +61,7 @@ export function PriceResultCards({
 
                     <div className="relative flex flex-1 flex-col items-center justify-center gap-3 overflow-hidden rounded-md border border-dashed bg-muted/40 px-5 py-12 text-center">
                         <div className="pointer-events-none opacity-15 dark:opacity-25">
-                            <ApartmentIllustration />
+                            <ApartmentIllustration className="pointer-events-none absolute right-3 bottom-0 h-[112px] w-auto sm:right-5 sm:h-[160px]" />
                         </div>
                         <div className="relative z-10 flex size-11 items-center justify-center rounded-full bg-accent text-accent-foreground">
                             <Calculator className="size-5" aria-hidden="true" />
@@ -101,86 +113,126 @@ export function PriceResultCards({
         }
     }
 
+    const hasHeroMap = Boolean(
+        guMap && selectedGu && guMap.districts.some((district) => district.name === selectedGu),
+    );
+
     return (
         <div aria-live="polite" className="flex flex-col gap-5">
-            {/* 파란 대표 가격 카드 + 아파트 그림 */}
-            <article className="relative min-h-[214px] overflow-hidden rounded-2xl bg-hero px-5 pt-6 pb-[104px] text-left text-hero-foreground shadow-sm sm:px-8 sm:py-7 dark:border dark:border-hero-border">
-                <ApartmentIllustration floor={floor} />
-
-                <div className="relative z-10 flex flex-col">
-                    <div className="flex flex-wrap items-center gap-2">
-                        <p className="text-[15px] font-semibold text-hero-foreground">
-                            예상 거래가
-                        </p>
-                        {isDemo && (
-                            <span className="rounded-full bg-white/14 px-2.5 py-0.5 text-xs font-bold tracking-wide text-amber-200">
-                                예시 데이터
-                            </span>
-                        )}
-                    </div>
-
-                    {heroValid ? (
-                        <p className="mt-1.5 mb-3.5 max-w-full">
-                            <AnimatedPrice
-                                value={heroItem.priceManwon}
-                                prefix="약 "
-                                variant="hero"
-                            />
-                        </p>
-                    ) : (
-                        <p className="mt-1.5 mb-3.5 text-2xl font-bold text-hero-muted">준비 중</p>
-                    )}
-
-                    {conditionItems && conditionItems.length > 0 ? (
-                        <ul className="mb-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-medium text-hero-foreground">
-                            {conditionItems.map((item) => {
-                                const Icon = CONDITION_ICONS[item.kind];
-                                return (
-                                    <li
-                                        key={item.kind}
-                                        className="inline-flex items-center gap-1 whitespace-nowrap"
-                                    >
-                                        <Icon
-                                            className="size-3.5 shrink-0 text-hero-muted"
-                                            aria-hidden="true"
-                                        />
-                                        <span>{item.text}</span>
-                                    </li>
-                                );
-                            })}
-                        </ul>
-                    ) : (
-                        conditionSummary && (
-                            <p className="mb-1 text-sm font-medium break-keep text-hero-foreground">
-                                {conditionSummary}
+            {/* 파란 대표 가격 카드 + 서울 구 지도 & 아파트 그림 */}
+            <article className="overflow-hidden rounded-xl bg-hero px-5 pt-6 text-left text-hero-foreground sm:px-7 sm:pt-7 xl:px-8 dark:border dark:border-hero-border">
+                <div
+                    className={
+                        hasHeroMap
+                            ? "grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-3 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:gap-x-3 sm:gap-y-4 xl:gap-x-4"
+                            : "grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-3 sm:gap-x-4 sm:gap-y-4"
+                    }
+                >
+                    <div
+                        className={
+                            hasHeroMap
+                                ? "col-span-2 min-w-0 sm:col-span-2 sm:col-start-1 sm:row-start-1"
+                                : "col-span-2 min-w-0 sm:col-span-1 sm:col-start-1 sm:row-start-1"
+                        }
+                    >
+                        <div className="flex flex-wrap items-center gap-2">
+                            <p className="text-[15px] font-semibold text-hero-foreground">
+                                예상 거래가
                             </p>
-                        )
-                    )}
+                            {isDemo && (
+                                <span className="rounded-full bg-white/14 px-2.5 py-0.5 text-xs font-bold tracking-wide text-amber-200">
+                                    예시 데이터
+                                </span>
+                            )}
+                        </div>
 
-                    <div className="flex flex-wrap items-center gap-2 text-[13px] text-hero-muted">
-                        <span>{heroItem.label} · 참고용</span>
-                        {heroItem.badge && (
-                            <span className="rounded-full bg-white/14 px-2.5 py-0.5 text-xs font-semibold text-hero-foreground">
-                                {heroItem.badge}
-                            </span>
+                        {heroValid ? (
+                            <p className="mt-1.5 max-w-full">
+                                <AnimatedPrice
+                                    value={heroItem.priceManwon}
+                                    prefix="약 "
+                                    variant="hero"
+                                />
+                            </p>
+                        ) : (
+                            <p className="mt-1.5 text-2xl font-bold text-hero-muted">준비 중</p>
                         )}
                     </div>
 
-                    {heroItem.description && (
-                        <p className="mt-1 text-xs text-hero-muted sm:text-sm">
-                            {heroItem.description}
-                        </p>
-                    )}
+                    <div className="col-span-2 flex min-w-0 flex-col sm:col-span-1 sm:col-start-1 sm:row-start-2 sm:self-end sm:pb-7">
+                        {conditionItems && conditionItems.length > 0 && (
+                            <ul className="mb-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-medium text-hero-foreground sm:grid sm:w-fit sm:grid-cols-[auto_auto] sm:gap-x-3 sm:gap-y-1 xl:gap-x-4">
+                                {conditionItems.map((item) => {
+                                    const Icon = CONDITION_ICONS[item.kind];
+                                    return (
+                                        <li
+                                            key={item.kind}
+                                            className="inline-flex items-center gap-1 whitespace-nowrap"
+                                        >
+                                            <Icon
+                                                className="size-3.5 shrink-0 text-hero-muted"
+                                                aria-hidden="true"
+                                            />
+                                            <span>{item.text}</span>
+                                        </li>
+                                    );
+                                })}
+                            </ul>
+                        )}
 
-                    {comparisonSummary && (
-                        <div className="mt-4 flex w-full flex-wrap items-center justify-between gap-2 border-t border-white/15 pt-3.5 text-sm text-hero-muted">
-                            <span>{comparisonSummary.sentence}</span>
-                            <span className="font-num font-bold text-hero-foreground tabular-nums">
-                                {comparisonSummary.diffLabel}
-                            </span>
+                        <div className="flex flex-wrap items-center gap-2 text-[13px] text-hero-muted">
+                            <span>{heroItem.label} · 참고용</span>
+                            {heroItem.badge && (
+                                <span className="rounded-full bg-white/14 px-2.5 py-0.5 text-xs font-semibold text-hero-foreground">
+                                    {heroItem.badge}
+                                </span>
+                            )}
+                        </div>
+
+                        {heroItem.description && (
+                            <p className="mt-1 text-xs text-hero-muted sm:text-sm">
+                                {heroItem.description}
+                            </p>
+                        )}
+                    </div>
+
+                    {hasHeroMap && guMap && selectedGu && (
+                        <div
+                            aria-hidden="true"
+                            className="pointer-events-none col-start-1 row-start-3 self-end justify-self-end pb-4 sm:col-start-2 sm:row-start-2 sm:pb-7"
+                        >
+                            <SeoulGuMapSvg
+                                data={guMap}
+                                selectedGu={selectedGu}
+                                colors={HERO_MAP_COLORS}
+                                className="pointer-events-none block h-auto w-[112px] shrink-0 sm:w-[96px] xl:w-[116px]"
+                            />
                         </div>
                     )}
+
+                    <div
+                        aria-hidden="true"
+                        className={
+                            hasHeroMap
+                                ? "pointer-events-none col-start-2 row-start-3 self-end justify-self-end sm:col-start-3 sm:row-span-2 sm:row-start-1"
+                                : "pointer-events-none col-start-2 row-start-3 self-end justify-self-end sm:col-start-2 sm:row-span-2 sm:row-start-1"
+                        }
+                    >
+                        <ApartmentIllustration
+                            floor={floor}
+                            className="pointer-events-none block h-[116px] w-auto shrink-0 sm:h-[168px] lg:h-[156px] xl:h-[188px]"
+                        />
+                    </div>
                 </div>
+
+                {comparisonSummary && (
+                    <div className="flex w-full flex-wrap items-center justify-between gap-2 border-t border-white/15 py-3.5 text-sm text-hero-muted">
+                        <span>{comparisonSummary.sentence}</span>
+                        <span className="font-num font-bold text-hero-foreground tabular-nums">
+                            {comparisonSummary.diffLabel}
+                        </span>
+                    </div>
+                )}
             </article>
 
             {/* 나머지 예측 비교 카드 */}
@@ -192,7 +244,7 @@ export function PriceResultCards({
                         return (
                             <article
                                 key={item.id}
-                                className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card px-5 py-5 shadow-sm sm:px-6"
+                                className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card px-5 py-5 sm:px-6"
                             >
                                 <div className="flex flex-col gap-1">
                                     <div className="flex flex-wrap items-center gap-2">

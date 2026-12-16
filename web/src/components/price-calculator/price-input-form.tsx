@@ -230,7 +230,7 @@ export function PriceInputForm({
     }
 
     return (
-        <Card className="h-full rounded-2xl shadow-sm">
+        <Card className="h-full rounded-lg shadow-none">
             <CardHeader>
                 <CardTitle className="text-lg font-bold tracking-tight">아파트 조건 입력</CardTitle>
                 <CardDescription className="text-sm">
@@ -246,7 +246,7 @@ export function PriceInputForm({
                         <Select value={value.gu} onValueChange={handleGuChange} disabled={disabled}>
                             <SelectTrigger
                                 id="apt-gu"
-                                className="h-12 min-h-12 w-full rounded-md px-3.5 text-base font-medium"
+                                className="h-12 min-h-12 w-full rounded-md px-3.5 text-base font-medium shadow-none"
                                 aria-invalid={Boolean(errors.gu)}
                                 aria-describedby={errors.gu ? "apt-gu-error" : "apt-gu-help"}
                             >
@@ -303,7 +303,7 @@ export function PriceInputForm({
                             value={areaText}
                             disabled={disabled}
                             onChange={(e) => handleAreaChange(e.target.value)}
-                            className="h-12 min-h-12 rounded-md px-3.5 font-num text-base font-medium tabular-nums"
+                            className="h-12 min-h-12 rounded-md px-3.5 font-num text-base font-medium shadow-none tabular-nums"
                             aria-invalid={Boolean(errors.area)}
                             aria-describedby={
                                 errors.area
@@ -328,8 +328,8 @@ export function PriceInputForm({
                                             onClick={() => handleAreaChange(String(preset))}
                                             className={
                                                 isActive
-                                                    ? "h-auto min-h-11 rounded-[10px] px-1 py-1 whitespace-normal break-keep border-primary bg-accent font-num text-sm font-semibold text-accent-foreground tabular-nums hover:bg-accent hover:text-accent-foreground dark:border-2 dark:border-primary dark:bg-accent dark:hover:bg-accent"
-                                                    : "h-auto min-h-11 rounded-[10px] px-1 py-1 whitespace-normal break-keep font-num text-sm font-semibold tabular-nums hover:border-primary hover:text-primary dark:hover:border-primary dark:hover:text-primary"
+                                                    ? "h-auto min-h-11 rounded-md border-primary bg-accent px-1 py-1 font-num text-sm font-semibold break-keep whitespace-normal text-accent-foreground shadow-none tabular-nums hover:bg-accent hover:text-accent-foreground dark:border-2 dark:border-primary dark:bg-accent dark:hover:bg-accent"
+                                                    : "h-auto min-h-11 rounded-md px-1 py-1 font-num text-sm font-semibold break-keep whitespace-normal shadow-none tabular-nums hover:border-primary hover:text-primary dark:hover:border-primary dark:hover:text-primary"
                                             }
                                         >
                                             {formatArea(preset)}
@@ -372,7 +372,7 @@ export function PriceInputForm({
                                 value={floorText}
                                 disabled={disabled}
                                 onChange={(e) => handleFloorChange(e.target.value)}
-                                className="h-12 min-h-12 rounded-md px-3.5 font-num text-base font-medium tabular-nums"
+                                className="h-12 min-h-12 rounded-md px-3.5 font-num text-base font-medium shadow-none tabular-nums"
                                 aria-invalid={Boolean(errors.floor)}
                                 aria-describedby={
                                     errors.floor ? "apt-floor-error" : "apt-floor-help"
@@ -407,7 +407,7 @@ export function PriceInputForm({
                                 value={builtYearText}
                                 disabled={disabled}
                                 onChange={(e) => handleBuiltYearChange(e.target.value)}
-                                className="h-12 min-h-12 rounded-md px-3.5 font-num text-base font-medium tabular-nums"
+                                className="h-12 min-h-12 rounded-md px-3.5 font-num text-base font-medium shadow-none tabular-nums"
                                 aria-invalid={Boolean(errors.builtYear)}
                                 aria-describedby={
                                     errors.builtYear
@@ -437,7 +437,7 @@ export function PriceInputForm({
                     {onSubmit && (
                         <Button
                             type="submit"
-                            className="mt-auto min-h-[52px] w-full cursor-pointer rounded-md text-base font-bold"
+                            className="mt-auto min-h-[52px] w-full cursor-pointer rounded-md text-base font-bold shadow-none"
                             disabled={disabled || !isValid}
                         >
                             <Calculator className="size-4" aria-hidden="true" />
