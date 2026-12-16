@@ -3,6 +3,7 @@
 from typing import Any
 
 import numpy as np
+from sklearn.linear_model import LinearRegression, Ridge
 
 
 class LinearModel:
@@ -11,14 +12,14 @@ class LinearModel:
     def __init__(self, alpha: float | None = None) -> None:
         """alpha=None → LinearRegression, 값이 있으면 Ridge(alpha)."""
         self.alpha = alpha
-        self.model = None   # TODO: sklearn 모델 만들기
+        self.model = LinearRegression() if alpha is None else Ridge(alpha)
 
     def fit(self, X: np.ndarray, y: np.ndarray) -> None:
-        raise NotImplementedError
+        self.model.fit(X, y)
 
     def predict(self, X: np.ndarray) -> np.ndarray:
-        raise NotImplementedError
+        return self.model.predict(X)
 
     def export(self) -> dict[str, Any]:
-        """TODO: {"coef": coef_.tolist(), "intercept": float(intercept_)}"""
-        raise NotImplementedError
+        """웹 순전파용 가중치. coef 순서는 FeatureSpec.features와 같다."""
+        return {"coef": self.model.coef_.tolist(), "intercept": float(self.model.intercept_)}

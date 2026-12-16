@@ -1,12 +1,13 @@
 # ml/ — 데이터 수집과 모델 학습
 
-데이터 수집과 전처리(`preprocess.py`)까지 끝났고, 다음은 기준 모델(3단계)이에요. 남은 함수의 `TODO`를 채워 가며 완성합니다.
+데이터 수집, 전처리, 기준 모델(선형회귀)까지 끝났고, 다음은 `model.json` 내보내기(6단계)예요. 남은 함수의 `TODO`를 채워 가며 완성합니다.
 
 ## 준비
 
 ```bash
 cd ml
-python -m venv .venv && source .venv/bin/activate
+uv venv --python 3.12 --seed .venv    # 🚧 수업 밖: uv로 Python 3.12 환경 만들기
+source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env    # 인증키(Decoding 키) 채우기
 ```
@@ -26,7 +27,7 @@ python verify.py    # 6단계: model.json만으로 순전파 → 기대값과 �
 - [x] `pip install -r requirements.txt ipykernel`
 - [x] 공공데이터포털 "국토교통부_아파트 매매 실거래가 자료" 활용신청
 - [x] `.env.example` → `.env` 복사 후 Decoding 키 넣기
-- [ ] VS Code 인터프리터를 `ml/.venv`로 선택, `scratch.ipynb` 만들기 (`.gitignore`에 추가)
+- [x] VS Code 인터프리터를 `ml/.venv`로 선택, `scratch.ipynb` 만들기 (`.gitignore`에 추가)
 
 **1. 데이터 수집 (`collect.py`)**
 - [x] `get_service_key()` — 키 읽기 (`len(key)`만 확인)
@@ -51,10 +52,11 @@ python verify.py    # 6단계: model.json만으로 순전파 → 기대값과 �
 - [x] `fit_transform()` — get_dummies + reindex, StandardScaler는 train에만 fit, log1p, `FeatureSpec` 채우기 → X_train 161,539행 × 30열(숫자 5 + 구 25), X_valid 31,842행 × 30열, 결측 0개, 기준 달 2026-10
 
 **3. 기준 모델**
-- [ ] `evaluate.py` `rmsle()`
-- [ ] 평균 예측 RMSLE 출력 (기준선)
-- [ ] `models/linear.py` — LinearRegression, (선택) Ridge alpha 비교
-- [ ] `train.py` 실행 → 선형회귀 검증 RMSLE 기록
+- [x] `evaluate.py` `rmsle()` — log1p 값끼리의 RMSE, sklearn `mean_squared_error`의 제곱근과 같은 값 확인
+- [x] 평균 예측 RMSLE 출력 (기준선) — train 평균으로만 예측 → 검증 RMSLE 0.6871
+- [x] `models/linear.py` — LinearRegression. Ridge(alpha 0.1~1000)는 나아지지 않아 쓰지 않음
+- [x] 선형회귀 검증 RMSLE **0.4168** (기준선 0.6871), 오차 중앙값 26.1%
+- [x] 구별 오차 확인 — 서초구(45%)·양천구(42%)가 가장 크고 노원구(18%)가 가장 작음. 서초구는 반포동 −44%, 양재동 +101%처럼 같은 구 안의 동네 차이가 큼 → `dong` 피처가 다음 개선 후보
 
 **4~5. MLP (🔜 PyTorch 배운 뒤)**
 - [ ] `models/mlp.py` — fit / predict / export, 손실 곡선
