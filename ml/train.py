@@ -9,6 +9,7 @@ import numpy as np
 from config import MODEL_JSON, RANDOM_SEED, RAW_CSV
 from evaluate import evaluate, rmsle
 from export import build_model_json, save_model_json
+from models.base import RegressionModel
 from models.linear import LinearModel
 from preprocess import add_features, clean, fit_transform, load_raw, split_by_date
 
@@ -22,7 +23,7 @@ def main() -> None:
     baseline_pred = np.full_like(y_valid, y_train.mean())
     print(f"baseline valid RMSLE: {rmsle(y_valid, baseline_pred):.4f}")
 
-    models = [
+    models: list[RegressionModel] = [
         LinearModel(),
         # MLPModel(),   # 🔜 PyTorch 배운 뒤 추가
     ]
