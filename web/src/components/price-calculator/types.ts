@@ -24,3 +24,20 @@ export interface PredictionResult {
     badge?: string;
     highlight?: boolean;
 }
+
+export interface AreaCurveSeries {
+    id: string;
+    label: string;
+}
+
+export interface AreaCurvePoint {
+    area: number;
+    pricesManwon: Record<string, number | null>;
+}
+
+export interface AreaCurveData {
+    currentArea: number;
+    series: readonly AreaCurveSeries[];
+    points: readonly AreaCurvePoint[];
+    summaryAreas?: readonly number[];
+}
