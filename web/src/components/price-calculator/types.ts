@@ -41,3 +41,15 @@ export interface AreaCurveData {
     points: readonly AreaCurvePoint[];
     summaryAreas?: readonly number[];
 }
+
+export interface GuMapDistrict {
+    name: string;
+    path: string;
+    description: string;
+}
+
+export interface GuMapData {
+    viewBox: string;
+    districts: readonly GuMapDistrict[];
+    riverPath?: string;
+}

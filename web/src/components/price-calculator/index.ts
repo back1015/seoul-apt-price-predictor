@@ -2,6 +2,8 @@ export { AreaPriceChart } from "./area-price-chart";
 export type { AreaPriceChartProps } from "./area-price-chart";
 export { formatPriceManwon } from "./format-price";
 export type { FormatPriceOptions } from "./format-price";
+export { GuLocationMap } from "./gu-location-map";
+export type { GuLocationMapProps } from "./gu-location-map";
 export { PriceCalculatorView } from "./price-calculator-view";
 export type { PriceCalculatorViewProps } from "./price-calculator-view";
 export { PriceInputForm } from "./price-input-form";
@@ -13,6 +15,8 @@ export type {
     AreaCurveData,
     AreaCurvePoint,
     AreaCurveSeries,
+    GuMapData,
+    GuMapDistrict,
     InputBounds,
     NumericRange,
     PredictionResult,

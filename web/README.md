@@ -11,7 +11,7 @@ Node.js 24에서 확인했습니다.
 ```bash
 npm install                              # 의존성 설치
 npm run dev                              # 개발 서버 실행
-npm test                                 # Python과 같은 예측이 나오는지 확인
+npm test                                 # Python과 같은 예측이 나오는지, 지도 데이터가 맞는지 확인
 npm run lint                             # ESLint 검사
 npx next typegen && npx tsc --noEmit     # Next.js 라우트 타입 생성 후 타입 검사
 npm run build                            # 프로덕션 빌드
@@ -32,6 +32,8 @@ public/model.json → 규격 검사 → 입력을 숫자 30개로 변환 → 가
 | `src/lib/preprocess.ts` | 입력 → 피처 벡터. `ml/verify.py`의 `build_vector`와 같은 계산 |
 | `src/lib/predict.ts` | 모델 종류별 실행기와 만원 단위 복원 |
 | `src/lib/area-curve.ts` | `predict`를 재사용해 면적별 가격 곡선과 59·84·114㎡ 값 계산 |
+| `src/lib/gu-map.ts` | 서울 25개 구 위치 지도 데이터 (SVG 경로와 위치 설명) |
+| `src/lib/gu-map.test.mts` | 지도의 구 이름이 `gu_list`와 1:1로 맞는지, 경로에 허용된 문자만 있는지 검사 |
 | `src/lib/predict.test.mts` | `model.json`의 `tests`로 Python 예측과 비교, 면적별 곡선 검사 |
 
 ## 결정과 이유
@@ -44,6 +46,13 @@ public/model.json → 규격 검사 → 입력을 숫자 30개로 변환 → 가
 | 건물 나이는 0 이상 | 학습 전처리와 똑같이 맞춤 |
 | 입력 범위는 실제 거래 데이터의 최소·최대 | 면적 10.78~317.36㎡, 층 -2~68, 준공연도 1961~2026. 지금은 `price-calculator.tsx`의 상수 |
 | 면적별 곡선은 30~150㎡만 표시 | 검증 데이터에서 60~85㎡는 절대 오차 중앙값이 22.5%로 가장 작지만, 30㎡ 이하와 150㎡ 초과는 실제보다 50% 넘게 비싸게 예측함 (중앙값). 전체 거래의 94%가 이 범위. 범위 밖 면적을 넣으면 가격은 보여 주고 그래프에 안내 문구 표시 |
+| 위치 지도는 지도 API 대신 SVG로 직접 그리기 | 구가 서울 어디쯤인지만 보여 주면 되므로 인증키, 요금, 외부 요청이 필요 없음 |
+
+## 위치 지도 데이터
+
+- 경계: [국가데이터처 SGIS 행정구역 통계 및 경계](https://www.data.go.kr/data/15129688/fileData.do)의 2025년 2분기 시군구 경계. 공공데이터포털 표기 "이용허락범위 제한 없음" (2026-12-16 확인)
+- 가공: 서울 25개 구만 꺼내 360×297 크기의 좌표로 단순화 (약 20KB). 269MB 원본은 저장소에 넣지 않음
+- 한강: 위치를 알아보기 쉽게 직접 그린 근사선
 
 ## 배포
 
@@ -60,12 +69,13 @@ Vercel에 배포했습니다: https://apt-price-calculator.vercel.app
 
 ## 확인한 결과 (2026-12-16)
 
-- `npm test` 11건 통과. Python 예측 5건과 log 값 차이가 모두 1e-9 이하
+- `npm test` 13건 통과. Python 예측 5건과 log 값 차이가 모두 1e-9 이하
 - 타입 검사, ESLint, 프로덕션 빌드 통과. 첫 화면은 정적 페이지로 생성
 - 빌드한 화면을 크롬에서 조작해 확인
     - 마포구 10층 2010년 준공: 84㎡ 약 16억 661만원, 59㎡ 약 11억 8,722만원. Python 계산과 같은 값
     - 입력을 바꾸면 이전 가격과 곡선이 함께 지워지고, 입력 범위 밖 면적은 계산을 막고 안내 문구 표시
     - 1200px와 390px 화면에서 곡선 표시, 가로 넘침 없음. 30·84·150㎡의 현재 면적 표시와 200㎡의 안내 문구 확인
+- 개발 서버 화면에서 25개 구를 모두 선택해 지도 모양, 구 이름, 설명이 함께 바뀌는 것 확인. 390px에서 가로 넘침 없음
 - 배포된 사이트에서도 같은 조작으로 같은 예측가 확인 (면적별 곡선 추가 전)
 
 ## `src/components/price-calculator/` 컴포넌트 구성
@@ -77,6 +87,7 @@ Vercel에 배포했습니다: https://apt-price-calculator.vercel.app
 | `types.ts` | `AptInput`, `NumericRange`, `InputBounds`, `PredictionResult` 타입 정의 |
 | `format-price.ts` | 만원 단위 숫자를 `"약 12억 3,400만원"` 형식으로 변환 (`formatPriceManwon`) |
 | `price-input-form.tsx` | 자치구·전용면적·층수·준공연도 입력 폼 (빈칸·범위 초과 시 입력칸 아래 안내 및 계산 차단, 라벨·`aria-invalid`·`aria-describedby`·`role="alert"` 적용, 44px 이상 터치 영역) |
+| `gu-location-map.tsx` | 선택한 구를 강조하는 보기 전용 위치 지도. 구 이름과 위치 설명을 글로도 표시하고, 데이터에 없는 구면 그리지 않음 |
 | `price-result-cards.tsx` | 대표 예측(`highlight: true` 또는 첫 번째 항목)을 큰 남색 히어로 카드에, 나머지를 비교 카드에 표시 (두 예측 차이 요약, 빈 상태 안내, `isDemo` 표시) |
 | `price-calculator-view.tsx` | 헤더·예시 데이터 배지·탭 3개(시세 계산 활성, 예산 우선/조건 우선 비활성 준비 중)·2열 반응형 배치·출처/안내 푸터를 묶은 전체 뷰 |
 | `area-price-chart.tsx` | 면적별 가격 곡선(Recharts)과 주요 면적 요약 칸. 시리즈 수에 맞춰 선이 늘어나고, 현재 면적을 점선과 점으로 표시 |
@@ -85,6 +96,7 @@ Vercel에 배포했습니다: https://apt-price-calculator.vercel.app
 ### `PriceCalculatorView` 주요 Props
 
 - `guOptions`: 자치구 드롭다운 목록 (`readonly string[]`)
+- `guMap?`: 위치 지도 데이터 (`GuMapData`). 없으면 지도를 표시하지 않음
 - `bounds`: 전용면적·층수·준공연도의 `{ min, max }` 범위 (`InputBounds`)
 - `value` / `onChange`: 현재 입력값(`AptInput`)과 유효한 값 변경 콜백
 - `onInvalidInput?`: 숫자 입력칸에 빈칸·범위 밖 등 유효하지 않은 값이 입력되어 `onChange`가 호출되지 않을 때 실행되는 콜백
