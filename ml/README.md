@@ -51,7 +51,7 @@ python verify.py    # 6단계: model.json만으로 순전파 → 기대값과 �
 - [x] `fit_transform()` — get_dummies + reindex, StandardScaler는 train에만 fit, log1p, `FeatureSpec` 채우기 → X_train 161,539행 × 30열(숫자 5 + 구 25), X_valid 31,842행 × 30열, 결측 0개, 기준 달 2026-10
 
 **3. 기준 모델**
-- [ ] `evaluate.py` `rmsle()`
+- [x] `evaluate.py` `rmsle()` — log1p 값끼리의 RMSE, sklearn `mean_squared_error`의 제곱근과 같은 값 확인
 - [ ] 평균 예측 RMSLE 출력 (기준선)
 - [ ] `models/linear.py` — LinearRegression, (선택) Ridge alpha 비교
 - [ ] `train.py` 실행 → 선형회귀 검증 RMSLE 기록

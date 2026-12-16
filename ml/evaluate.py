@@ -6,11 +6,10 @@ from models.base import RegressionModel
 
 
 def rmsle(y_true_log: np.ndarray, y_pred_log: np.ndarray) -> float:
-    """log1p 타깃에서의 RMSE = RMSLE.
-
-    TODO: 평균 제곱 오차의 제곱근 (sklearn mean_squared_error ** 0.5 도 OK)
-    """
-    raise NotImplementedError
+    """log1p 타깃에서의 RMSE = RMSLE. 작을수록 좋다."""
+    error = y_pred_log - y_true_log
+    rmse = np.sqrt(np.mean((error) ** 2))
+    return float(rmse)
 
 
 def evaluate(model: RegressionModel, X_valid: np.ndarray, y_valid: np.ndarray) -> float:
