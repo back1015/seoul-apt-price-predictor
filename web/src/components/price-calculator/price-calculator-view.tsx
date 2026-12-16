@@ -3,9 +3,10 @@ import { Building2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 
+import { AreaPriceChart } from "./area-price-chart";
 import { PriceInputForm } from "./price-input-form";
 import { PriceResultCards } from "./price-result-cards";
-import type { AptInput, InputBounds, PredictionResult } from "./types";
+import type { AptInput, AreaCurveData, InputBounds, PredictionResult } from "./types";
 
 export interface PriceCalculatorViewProps {
     guOptions: readonly string[];
@@ -16,6 +17,7 @@ export interface PriceCalculatorViewProps {
     onSubmit?: (validInput: AptInput) => void;
     areaPresets?: readonly number[];
     predictions: readonly PredictionResult[];
+    areaCurve?: AreaCurveData | null;
     isDemo?: boolean;
     referenceMonth?: string;
     disabled?: boolean;
@@ -33,6 +35,7 @@ export function PriceCalculatorView({
     onSubmit,
     areaPresets,
     predictions,
+    areaCurve,
     isDemo = false,
     referenceMonth,
     disabled = false,
@@ -122,13 +125,14 @@ export function PriceCalculatorView({
                         disabled={disabled}
                     />
                 </div>
-                <div className="min-w-0">
+                <div className="flex min-w-0 flex-col gap-5">
                     <PriceResultCards
                         predictions={predictions}
                         isDemo={isDemo}
                         emptyMessage={emptyMessage}
                         conditionSummary={conditionSummary}
                     />
+                    {areaCurve && <AreaPriceChart data={areaCurve} />}
                 </div>
             </section>
 

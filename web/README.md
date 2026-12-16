@@ -2,7 +2,7 @@
 
 Next.js 16 (App Router) + React 19 + TypeScript + Tailwind CSS v4 + shadcn/ui 기반 웹 화면입니다.
 
-첫 화면에서 서울 25개 구 중 하나와 전용면적, 층, 준공연도를 넣으면 **선형회귀 모델의 예상 거래가**를 보여 줍니다. 지금 모델의 기준 달은 2026년 10월입니다.
+첫 화면에서 서울 25개 구 중 하나와 전용면적, 층, 준공연도를 넣으면 **선형회귀 모델의 예상 거래가**와 면적별 가격 곡선을 보여 줍니다. 지금 모델의 기준 달은 2026년 10월입니다.
 
 ## 실행·검사 명령 (`web/`에서 실행)
 
@@ -31,7 +31,8 @@ public/model.json → 규격 검사 → 입력을 숫자 30개로 변환 → 가
 | `src/lib/model.ts` | `model.json` 타입과 규격 검사 (`schema_version`, 피처, 스케일러, 가중치 길이) |
 | `src/lib/preprocess.ts` | 입력 → 피처 벡터. `ml/verify.py`의 `build_vector`와 같은 계산 |
 | `src/lib/predict.ts` | 모델 종류별 실행기와 만원 단위 복원 |
-| `src/lib/predict.test.mts` | `model.json`의 `tests`로 Python 예측과 비교 |
+| `src/lib/area-curve.ts` | `predict`를 재사용해 면적별 가격 곡선과 59·84·114㎡ 값 계산 |
+| `src/lib/predict.test.mts` | `model.json`의 `tests`로 Python 예측과 비교, 면적별 곡선 검사 |
 
 ## 결정과 이유
 
@@ -42,6 +43,7 @@ public/model.json → 규격 검사 → 입력을 숫자 30개로 변환 → 가
 | 거래 시점을 `reference_ym`으로 고정 | "오늘"을 넣으면 학습 데이터에 없는 시점을 추측하게 됨 |
 | 건물 나이는 0 이상 | 학습 전처리와 똑같이 맞춤 |
 | 입력 범위는 실제 거래 데이터의 최소·최대 | 면적 10.78~317.36㎡, 층 -2~68, 준공연도 1961~2026. 지금은 `price-calculator.tsx`의 상수 |
+| 면적별 곡선은 30~150㎡만 표시 | 검증 데이터에서 60~85㎡는 절대 오차 중앙값이 22.5%로 가장 작지만, 30㎡ 이하와 150㎡ 초과는 실제보다 50% 넘게 비싸게 예측함 (중앙값). 전체 거래의 94%가 이 범위. 범위 밖 면적을 넣으면 가격은 보여 주고 그래프에 안내 문구 표시 |
 
 ## 배포
 
@@ -58,12 +60,13 @@ Vercel에 배포했습니다: https://apt-price-calculator.vercel.app
 
 ## 확인한 결과 (2026-12-16)
 
-- `npm test` 8건 통과. Python 예측 5건과 log 값 차이가 모두 1e-9 이하
+- `npm test` 11건 통과. Python 예측 5건과 log 값 차이가 모두 1e-9 이하
 - 타입 검사, ESLint, 프로덕션 빌드 통과. 첫 화면은 정적 페이지로 생성
 - 빌드한 화면을 크롬에서 조작해 확인
     - 마포구 10층 2010년 준공: 84㎡ 약 16억 661만원, 59㎡ 약 11억 8,722만원. Python 계산과 같은 값
-    - 입력을 바꾸면 이전 가격이 지워지고, 범위 밖 면적은 계산을 막고 안내 문구 표시
-- 배포된 사이트에서도 같은 조작으로 같은 결과 확인
+    - 입력을 바꾸면 이전 가격과 곡선이 함께 지워지고, 입력 범위 밖 면적은 계산을 막고 안내 문구 표시
+    - 1200px와 390px 화면에서 곡선 표시, 가로 넘침 없음. 30·84·150㎡의 현재 면적 표시와 200㎡의 안내 문구 확인
+- 배포된 사이트에서도 같은 조작으로 같은 예측가 확인 (면적별 곡선 추가 전)
 
 ## `src/components/price-calculator/` 컴포넌트 구성
 
@@ -76,6 +79,7 @@ Vercel에 배포했습니다: https://apt-price-calculator.vercel.app
 | `price-input-form.tsx` | 자치구·전용면적·층수·준공연도 입력 폼 (빈칸·범위 초과 시 입력칸 아래 안내 및 계산 차단, 라벨·`aria-invalid`·`aria-describedby`·`role="alert"` 적용, 44px 이상 터치 영역) |
 | `price-result-cards.tsx` | 대표 예측(`highlight: true` 또는 첫 번째 항목)을 큰 남색 히어로 카드에, 나머지를 비교 카드에 표시 (두 예측 차이 요약, 빈 상태 안내, `isDemo` 표시) |
 | `price-calculator-view.tsx` | 헤더·예시 데이터 배지·탭 3개(시세 계산 활성, 예산 우선/조건 우선 비활성 준비 중)·2열 반응형 배치·출처/안내 푸터를 묶은 전체 뷰 |
+| `area-price-chart.tsx` | 면적별 가격 곡선(Recharts)과 주요 면적 요약 칸. 시리즈 수에 맞춰 선이 늘어나고, 현재 면적을 점선과 점으로 표시 |
 | `index.ts` | 위 컴포넌트·포맷터·타입 barrel export (`@/components/price-calculator`) |
 
 ### `PriceCalculatorView` 주요 Props
@@ -87,6 +91,7 @@ Vercel에 배포했습니다: https://apt-price-calculator.vercel.app
 - `onSubmit?`: 모든 입력이 유효할 때 실행되는 계산 제출 콜백
 - `areaPresets?`: 전용면적 빠른 선택 버튼 목록 (`readonly number[]`)
 - `predictions`: 결과 카드에 표시할 예측 결과 배열 (`readonly PredictionResult[]`)
+- `areaCurve?`: 면적별 곡선 데이터 (`AreaCurveData`). 없으면 그래프를 표시하지 않음
 - `isDemo?`: `true`이면 예시 데이터 배지 및 안내 표시 (지금은 쓰지 않음)
 - `referenceMonth?`: 헤더 배지와 푸터 출처 옆에 표시할 기준 시점 문자열
 - `disabled?` / `emptyMessage?`: 폼 비활성화 여부 / 결과가 비어 있을 때 안내 문구
@@ -95,12 +100,11 @@ Vercel에 배포했습니다: https://apt-price-calculator.vercel.app
 
 ## 추가한 shadcn/ui 컴포넌트 (`src/components/ui/`)
 
-`card`, `button`, `input`, `label`, `select`, `badge`, `separator` (총 7종)
+`card`, `button`, `input`, `label`, `select`, `badge`, `separator`, `chart` (총 8종)
 
 - `tabs`는 2번 탭 작업 시 추가할 예정입니다.
 
 ## 남은 일
 
-- 면적별 가격 곡선과 59·84·114㎡ 요약
-- MLP를 내보낸 뒤 규격 검사와 실행기를 추가하고 선형회귀와 나란히 비교
+- MLP를 내보낸 뒤 규격 검사와 실행기를 추가하고 선형회귀와 나란히 비교 (곡선에도 선 추가)
 - 예산 우선, 조건 우선 탭
