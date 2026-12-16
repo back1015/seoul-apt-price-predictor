@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import data from "../../public/model.json" with { type: "json" };
 import { buildAreaCurve } from "./area-curve.ts";
+import { formatArea } from "./format-area.ts";
 import { parseModel } from "./model.ts";
 import { buildVector } from "./preprocess.ts";
 import { predict, runners } from "./predict.ts";
@@ -84,5 +85,27 @@ test("곡선 범위 밖의 제출 면적은 currentArea에만 남긴다", () => 
         const curve = buildAreaCurve({ ...input, area }, model);
         assert.equal(curve.currentArea, area);
         assert.ok(curve.points.every((p) => p.area >= 30 && p.area <= 150));
+    }
+});
+
+test("전용면적은 정수 평으로 반올림하고 기존 ㎡ 표기를 유지한다", () => {
+    for (const [sqm, rounded] of [
+        [30, 9],
+        [59, 18],
+        [84, 25],
+        [114, 34],
+        [150, 45],
+    ]) {
+        assert.equal(formatArea(sqm), `${sqm}㎡ (${rounded}평)`);
+        assert.equal(formatArea(sqm, "pyeong"), `${rounded}평`);
+    }
+    assert.equal(formatArea(84.955), "84.955㎡ (26평)");
+    assert.equal(formatArea(84.956, "chart"), "84.96㎡ (26평)");
+});
+
+test("유효하지 않은 면적은 표시하지 않는다", () => {
+    for (const area of [0, -1, NaN, Infinity, -Infinity]) {
+        assert.equal(formatArea(area), "");
+        assert.equal(formatArea(area, "pyeong"), "");
     }
 });
