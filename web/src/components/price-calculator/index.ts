@@ -18,6 +18,8 @@ export type {
     GuMapData,
     GuMapDistrict,
     InputBounds,
+    InputField,
+    NumericInputField,
     NumericRange,
     PredictionResult,
 } from "./types";

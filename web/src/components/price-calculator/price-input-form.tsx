@@ -16,15 +16,15 @@ import {
 } from "@/components/ui/select";
 
 import { GuLocationMap } from "./gu-location-map";
-import type { AptInput, GuMapData, InputBounds } from "./types";
+import type { AptInput, GuMapData, InputBounds, InputField, NumericInputField } from "./types";
 
 export interface PriceInputFormProps {
     guOptions: readonly string[];
     guMap?: GuMapData;
     bounds: InputBounds;
     value: AptInput;
-    onChange: (next: AptInput) => void;
-    onInvalidInput?: () => void;
+    onChange: (next: AptInput, field: InputField) => void;
+    onInvalidInput?: (field: NumericInputField) => void;
     onSubmit?: (validInput: AptInput) => void;
     areaPresets?: readonly number[];
     disabled?: boolean;
@@ -159,7 +159,7 @@ export function PriceInputForm({
     }, [areaPresets, bounds.area.min, bounds.area.max]);
 
     function handleGuChange(nextGu: string) {
-        onChange({ ...value, gu: nextGu });
+        onChange({ ...value, gu: nextGu }, "gu");
     }
 
     function handleAreaChange(nextText: string) {
@@ -171,9 +171,9 @@ export function PriceInputForm({
             nextArea >= bounds.area.min &&
             nextArea <= bounds.area.max
         ) {
-            onChange({ ...value, area: nextArea });
+            onChange({ ...value, area: nextArea }, "area");
         } else {
-            onInvalidInput?.();
+            onInvalidInput?.("area");
         }
     }
 
@@ -186,9 +186,9 @@ export function PriceInputForm({
             nextFloor >= bounds.floor.min &&
             nextFloor <= bounds.floor.max
         ) {
-            onChange({ ...value, floor: nextFloor });
+            onChange({ ...value, floor: nextFloor }, "floor");
         } else {
-            onInvalidInput?.();
+            onInvalidInput?.("floor");
         }
     }
 
@@ -201,15 +201,27 @@ export function PriceInputForm({
             nextBuiltYear >= bounds.builtYear.min &&
             nextBuiltYear <= bounds.builtYear.max
         ) {
-            onChange({ ...value, builtYear: nextBuiltYear });
+            onChange({ ...value, builtYear: nextBuiltYear }, "builtYear");
         } else {
-            onInvalidInput?.();
+            onInvalidInput?.("builtYear");
         }
     }
 
     function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
         event.preventDefault();
-        if (!parsed || disabled) {
+        if (disabled) {
+            return;
+        }
+        if (!parsed) {
+            if (errors.area) {
+                onInvalidInput?.("area");
+            }
+            if (errors.floor) {
+                onInvalidInput?.("floor");
+            }
+            if (errors.builtYear) {
+                onInvalidInput?.("builtYear");
+            }
             return;
         }
         onSubmit?.(parsed);

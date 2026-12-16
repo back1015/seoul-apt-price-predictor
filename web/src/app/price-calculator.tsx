@@ -5,8 +5,8 @@ import { useState } from "react";
 import {
     PriceCalculatorView,
     type AptInput,
-    type AreaCurveData,
-    type PredictionResult,
+    type InputField,
+    type NumericInputField,
 } from "@/components/price-calculator";
 import { AREA_PRESETS, buildAreaCurve } from "@/lib/area-curve";
 import { guMap } from "@/lib/gu-map";
@@ -21,10 +21,7 @@ const BOUNDS = {
 
 const INITIAL_INPUT: AptInput = { gu: "마포구", area: 84, floor: 10, builtYear: 2010 };
 
-interface Calculation {
-    predictions: PredictionResult[];
-    areaCurve: AreaCurveData;
-}
+type CalculationMode = "idle" | "live" | "invalid-area";
 
 export default function PriceCalculator({ model }: { model: Model }) {
     const { gu_list, reference_ym } = model.preprocess;
@@ -33,17 +30,24 @@ export default function PriceCalculator({ model }: { model: Model }) {
         ...INITIAL_INPUT,
         gu: gu_list.includes(INITIAL_INPUT.gu) ? INITIAL_INPUT.gu : gu_list[0],
     });
-    const [result, setResult] = useState<Calculation | null>(null);
+    const [mode, setMode] = useState<CalculationMode>("idle");
 
-    function handleInputChange(nextInput: AptInput) {
+    function handleInputChange(nextInput: AptInput, field: InputField) {
         setInput(nextInput);
-        setResult(null);
+        setMode((previous) => (field === "area" && previous !== "idle" ? "live" : "idle"));
+    }
+
+    function handleInvalidInput(field?: NumericInputField) {
+        setMode((previous) => (field === "area" && previous !== "idle" ? "invalid-area" : "idle"));
     }
 
     function handleSubmit(validInput: AptInput) {
-        const predictions = predict(validInput, model);
-        setResult({ predictions, areaCurve: buildAreaCurve(validInput, model, predictions) });
+        setInput(validInput);
+        setMode("live");
     }
+
+    const predictions = mode === "live" ? predict(input, model) : [];
+    const areaCurve = mode === "live" ? buildAreaCurve(input, model, predictions) : null;
 
     return (
         <main className="flex flex-1 flex-col">
@@ -53,11 +57,11 @@ export default function PriceCalculator({ model }: { model: Model }) {
                 bounds={BOUNDS}
                 value={input}
                 onChange={handleInputChange}
-                onInvalidInput={() => setResult(null)}
+                onInvalidInput={handleInvalidInput}
                 onSubmit={handleSubmit}
                 areaPresets={AREA_PRESETS}
-                predictions={result?.predictions ?? []}
-                areaCurve={result?.areaCurve}
+                predictions={predictions}
+                areaCurve={areaCurve}
                 referenceMonth={`${year}년 ${month}월 기준`}
                 emptyMessage="시세 계산하기를 누르면 예상 거래가가 표시됩니다."
             />
