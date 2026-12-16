@@ -42,7 +42,7 @@ def clean(raw: pd.DataFrame) -> pd.DataFrame:
     """
     df = raw.copy()  # 원본은 건드리지 말자
 
-    # 해제된 거래는 제거는 cdealType이 비어 있음
+    # 해제된 거래 제거 (정상 거래는 cdealType이 비어 있음)
     df = df[df["cdealType"] != "O"]
     df["price"] = df["dealAmount"].str.replace(",", "").astype(int)
     df["area"] = df["excluUseAr"].astype(float)
