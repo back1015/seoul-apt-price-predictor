@@ -13,14 +13,29 @@ from config import MODEL_JSON
 
 def build_vector(raw_input: dict, preprocess: dict) -> np.ndarray:
     """입력 {gu, area, floor, built_year} → features 순서대로 벡터 (원핫 + 스케일링)."""
-    raise NotImplementedError
+    year, month = map(int, preprocess["reference_ym"].split("-"))
+
+    values = {
+        "area": raw_input["area"],
+        "floor": raw_input["floor"],
+        "age": max(0, year - raw_input["built_year"]),
+        "year": year,
+        "month": month,
+        f"gu_{raw_input['gu']}": 1.0,
+    }
+
+    scaler = preprocess["scaler"]
+    for col, mean, scale in zip(scaler["cols"], scaler["mean"], scaler["scale"]):
+        values[col] = (values[col] - mean) / scale
+
+    return np.array([values.get(name, 0.0) for name in preprocess["features"]])
 
 
 def forward(x: np.ndarray, model: dict, model_type: str) -> float:
     """type별 순전파. linear: coef·x + b / mlp: 층마다 W·x + b → ReLU (마지막 층은 활성화 없음)."""
     match model_type:
         case "linear":
-            raise NotImplementedError
+            return float(np.dot(model["coef"], x) + model["intercept"])
         case "mlp":
             raise NotImplementedError
         case _:
@@ -34,7 +49,9 @@ def main() -> None:
         for model_type, model in data["models"].items():
             got = forward(x, model, model_type)
             want = case["expected"][model_type]
-            print(f"{model_type:>6} | {got:.6f} vs {want:.6f} | {'OK' if np.isclose(got, want) else 'MISMATCH'}")
+            print(
+                f"{model_type:>6} | {got:.6f} vs {want:.6f} | {'OK' if np.isclose(got, want) else 'MISMATCH'}"
+            )
 
 
 if __name__ == "__main__":
