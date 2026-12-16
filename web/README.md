@@ -2,25 +2,54 @@
 
 Next.js 16 (App Router) + React 19 + TypeScript + Tailwind CSS v4 + shadcn/ui 기반 웹 화면입니다.
 
+첫 화면에서 서울 25개 구 중 하나와 전용면적, 층, 준공연도를 넣으면 **선형회귀 모델의 예상 거래가**를 보여 줍니다. 지금 모델의 기준 달은 2026년 10월입니다.
+
 ## 실행·검사 명령 (`web/`에서 실행)
+
+Node.js 24에서 확인했습니다.
 
 ```bash
 npm install                              # 의존성 설치
 npm run dev                              # 개발 서버 실행
+npm test                                 # Python과 같은 예측이 나오는지 확인
 npm run lint                             # ESLint 검사
 npx next typegen && npx tsc --noEmit     # Next.js 라우트 타입 생성 후 타입 검사
 npm run build                            # 프로덕션 빌드
 npm run format                           # Prettier 포맷 정리 (들여쓰기 4칸)
 ```
 
-## 현재 상태
+## 모델에서 화면까지
 
-- 첫 화면(`/`)에 MVP **시세 계산** 화면을 연결했습니다. 서울 25개 자치구를 선택할 수 있고, 입력값이 유효할 때 **시세 계산하기**를 누르면 예시 거래가 두 개가 표시됩니다.
-- `src/app/page.tsx`는 입력값과 제출 결과를 관리하고, `src/lib/demo-prices.ts`의 순수 함수가 입력값에서 예시 거래가를 계산합니다.
-- 계산한 뒤 입력을 바꾸거나, 비우거나, 범위 밖 값을 넣으면 이전 가격을 지우고 안내 문구로 돌아갑니다 (`onChange`·`onInvalidInput`에서 결과 초기화, 브라우저에서 면적 칸으로 확인).
-- 화면에 예시 값임을 표시합니다. 입력 범위는 데모용이며, 실제 모델과 기준월은 모델 연동 단계에서 연결합니다.
-- 라이트 테마(`src/app/globals.css`, `src/app/layout.tsx`)에 확정 시안 색·모서리(`16px`)·글꼴(`Noto Sans KR` 본문, `Plus Jakarta Sans` 숫자)과 히어로 카드용 CSS 변수를 적용했습니다.
-- 전체 ESLint·타입 검사·프로덕션 빌드가 통과했습니다.
+```
+public/model.json → 규격 검사 → 입력을 숫자 30개로 변환 → 가중합 + 절편 → expm1 → 만원 단위 가격
+```
+
+| 파일 | 역할 |
+| --- | --- |
+| `src/app/page.tsx` | 서버 컴포넌트. 빌드할 때 `model.json`을 읽고 검사 |
+| `src/app/price-calculator.tsx` | 클라이언트 컴포넌트. 입력값과 결과 상태 관리 |
+| `src/lib/model.ts` | `model.json` 타입과 규격 검사 (`schema_version`, 피처, 스케일러, 가중치 길이) |
+| `src/lib/preprocess.ts` | 입력 → 피처 벡터. `ml/verify.py`의 `build_vector`와 같은 계산 |
+| `src/lib/predict.ts` | 모델 종류별 실행기와 만원 단위 복원 |
+| `src/lib/predict.test.mts` | `model.json`의 `tests`로 Python 예측과 비교 |
+
+## 결정과 이유
+
+| 결정 | 이유 |
+| --- | --- |
+| `model.json`을 브라우저가 아니라 빌드할 때 읽기 | 로딩 화면이 필요 없고, 규격이 틀리면 배포 전에 빌드가 실패함. 모델을 바꾸면 다시 빌드해야 함 |
+| 모델 종류별 실행기 등록 | MLP를 추가할 때 화면과 전처리 코드를 그대로 쓰기 위해 |
+| 거래 시점을 `reference_ym`으로 고정 | "오늘"을 넣으면 학습 데이터에 없는 시점을 추측하게 됨 |
+| 건물 나이는 0 이상 | 학습 전처리와 똑같이 맞춤 |
+| 입력 범위는 실제 거래 데이터의 최소·최대 | 면적 10.78~317.36㎡, 층 -2~68, 준공연도 1961~2026. 지금은 `price-calculator.tsx`의 상수 |
+
+## 확인한 결과 (2026-12-16)
+
+- `npm test` 8건 통과. Python 예측 5건과 log 값 차이가 모두 1e-9 이하
+- 타입 검사, ESLint, 프로덕션 빌드 통과. 첫 화면은 정적 페이지로 생성
+- 빌드한 화면을 크롬에서 조작해 확인
+    - 마포구 10층 2010년 준공: 84㎡ 약 16억 661만원, 59㎡ 약 11억 8,722만원. Python 계산과 같은 값
+    - 입력을 바꾸면 이전 가격이 지워지고, 범위 밖 면적은 계산을 막고 안내 문구 표시
 
 ## `src/components/price-calculator/` 컴포넌트 구성
 
@@ -44,11 +73,11 @@ npm run format                           # Prettier 포맷 정리 (들여쓰기 
 - `onSubmit?`: 모든 입력이 유효할 때 실행되는 계산 제출 콜백
 - `areaPresets?`: 전용면적 빠른 선택 버튼 목록 (`readonly number[]`)
 - `predictions`: 결과 카드에 표시할 예측 결과 배열 (`readonly PredictionResult[]`)
-- `isDemo?`: `true`이면 `"예시 값 (모델 연결 전)"` 배지 및 안내 표시
+- `isDemo?`: `true`이면 예시 데이터 배지 및 안내 표시 (지금은 쓰지 않음)
 - `referenceMonth?`: 헤더 배지와 푸터 출처 옆에 표시할 기준 시점 문자열
 - `disabled?` / `emptyMessage?`: 폼 비활성화 여부 / 결과가 비어 있을 때 안내 문구
 
-> Client Component인 `page.tsx`가 상태와 콜백을 전달합니다.
+> Client Component인 `src/app/price-calculator.tsx`가 상태와 콜백을 전달합니다.
 
 ## 추가한 shadcn/ui 컴포넌트 (`src/components/ui/`)
 
@@ -56,6 +85,8 @@ npm run format                           # Prettier 포맷 정리 (들여쓰기 
 
 - `tabs`는 2번 탭 작업 시 추가할 예정입니다.
 
-## 남은 일 (코덱 담당: `src/app/`, `src/lib/`)
+## 남은 일
 
-- `src/lib/`에서 `model.json` 로드 및 전처리·순전파 추론 구현 후 `PredictionResult[]`로 연결
+- 면적별 가격 곡선과 59·84·114㎡ 요약
+- MLP를 내보낸 뒤 규격 검사와 실행기를 추가하고 선형회귀와 나란히 비교
+- 예산 우선, 조건 우선 탭
