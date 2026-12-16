@@ -6,7 +6,8 @@
 
 ```bash
 cd ml
-python -m venv .venv && source .venv/bin/activate
+uv venv --python 3.12 --seed .venv    # 🚧 수업 밖: uv로 Python 3.12 환경 만들기
+source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env    # 인증키(Decoding 키) 채우기
 ```
@@ -26,7 +27,7 @@ python verify.py    # 6단계: model.json만으로 순전파 → 기대값과 �
 - [x] `pip install -r requirements.txt ipykernel`
 - [x] 공공데이터포털 "국토교통부_아파트 매매 실거래가 자료" 활용신청
 - [x] `.env.example` → `.env` 복사 후 Decoding 키 넣기
-- [ ] VS Code 인터프리터를 `ml/.venv`로 선택, `scratch.ipynb` 만들기 (`.gitignore`에 추가)
+- [x] VS Code 인터프리터를 `ml/.venv`로 선택, `scratch.ipynb` 만들기 (`.gitignore`에 추가)
 
 **1. 데이터 수집 (`collect.py`)**
 - [x] `get_service_key()` — 키 읽기 (`len(key)`만 확인)
@@ -52,7 +53,7 @@ python verify.py    # 6단계: model.json만으로 순전파 → 기대값과 �
 
 **3. 기준 모델**
 - [x] `evaluate.py` `rmsle()` — log1p 값끼리의 RMSE, sklearn `mean_squared_error`의 제곱근과 같은 값 확인
-- [ ] 평균 예측 RMSLE 출력 (기준선)
+- [x] 평균 예측 RMSLE 출력 (기준선) — train 평균으로만 예측 → 검증 RMSLE 0.6871
 - [ ] `models/linear.py` — LinearRegression, (선택) Ridge alpha 비교
 - [ ] `train.py` 실행 → 선형회귀 검증 RMSLE 기록
 
