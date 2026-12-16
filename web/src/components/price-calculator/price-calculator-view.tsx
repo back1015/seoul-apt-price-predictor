@@ -9,6 +9,7 @@ import { PriceResultCards } from "./price-result-cards";
 import type {
     AptInput,
     AreaCurveData,
+    GuMapData,
     InputBounds,
     InputField,
     NumericInputField,
@@ -17,6 +18,7 @@ import type {
 
 export interface PriceCalculatorViewProps {
     guOptions: readonly string[];
+    guMap?: GuMapData;
     bounds: InputBounds;
     value: AptInput;
     onChange: (next: AptInput, field: InputField) => void;
@@ -35,6 +37,7 @@ const UPCOMING_TABS = ["예산 우선", "조건 우선"] as const;
 
 export function PriceCalculatorView({
     guOptions,
+    guMap,
     bounds,
     value,
     onChange,
@@ -123,6 +126,7 @@ export function PriceCalculatorView({
                 <div className="min-w-0">
                     <PriceInputForm
                         guOptions={guOptions}
+                        guMap={guMap}
                         bounds={bounds}
                         value={value}
                         onChange={onChange}
@@ -151,10 +155,20 @@ export function PriceCalculatorView({
 
             <footer className="mt-auto flex flex-col gap-4 pt-6">
                 <Separator />
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground sm:text-[13px]">
-                    <p>
-                        자료: 국토교통부 실거래가 공개시스템 (공공데이터포털)
-                        {referenceMonth ? ` · ${referenceMonth}` : ""}
+                <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 text-xs text-muted-foreground sm:text-[13px]">
+                    <p className="flex flex-wrap items-center gap-x-2 gap-y-1 break-keep">
+                        <span>
+                            자료: 국토교통부 실거래가 공개시스템 (공공데이터포털)
+                            {referenceMonth ? ` · ${referenceMonth}` : ""}
+                        </span>
+                        {guMap && (
+                            <>
+                                <span aria-hidden="true" className="hidden sm:inline">
+                                    ·
+                                </span>
+                                <span>지도 경계: 국가데이터처 SGIS (2025년)</span>
+                            </>
+                        )}
                     </p>
                     <p>예측은 참고용이에요</p>
                 </div>

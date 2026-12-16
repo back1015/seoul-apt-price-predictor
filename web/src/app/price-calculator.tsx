@@ -9,6 +9,7 @@ import {
     type NumericInputField,
 } from "@/components/price-calculator";
 import { AREA_PRESETS, buildAreaCurve } from "@/lib/area-curve";
+import { guMap } from "@/lib/gu-map";
 import type { Model } from "@/lib/model";
 import { predict } from "@/lib/predict";
 
@@ -52,6 +53,7 @@ export default function PriceCalculator({ model }: { model: Model }) {
         <main className="flex flex-1 flex-col">
             <PriceCalculatorView
                 guOptions={gu_list}
+                guMap={guMap}
                 bounds={BOUNDS}
                 value={input}
                 onChange={handleInputChange}

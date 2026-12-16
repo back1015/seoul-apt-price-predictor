@@ -15,10 +15,12 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 
-import type { AptInput, InputBounds, InputField, NumericInputField } from "./types";
+import { GuLocationMap } from "./gu-location-map";
+import type { AptInput, GuMapData, InputBounds, InputField, NumericInputField } from "./types";
 
 export interface PriceInputFormProps {
     guOptions: readonly string[];
+    guMap?: GuMapData;
     bounds: InputBounds;
     value: AptInput;
     onChange: (next: AptInput, field: InputField) => void;
@@ -103,6 +105,7 @@ function validateFields(
 
 export function PriceInputForm({
     guOptions,
+    guMap,
     bounds,
     value,
     onChange,
@@ -271,6 +274,7 @@ export function PriceInputForm({
                                 거래가 예측 대상 자치구를 선택해 주세요.
                             </p>
                         )}
+                        {guMap && <GuLocationMap data={guMap} selectedGu={value.gu} />}
                     </div>
 
                     <div className="flex flex-col gap-2">
