@@ -8,11 +8,13 @@ import {
     ReferenceDot,
     ReferenceLine,
     XAxis,
+    type XAxisTickContentProps,
     YAxis,
 } from "recharts";
 
 import { ChartContainer, ChartTooltip, type ChartConfig } from "@/components/ui/chart";
 
+import { formatArea } from "@/lib/format-area";
 import { formatPriceManwon } from "./format-price";
 import type { AreaCurveData, AreaCurvePoint } from "./types";
 
@@ -34,8 +36,18 @@ const SERIES_COLORS = [
 
 const SERIES_DASHES: readonly (string | undefined)[] = [undefined, "6 4", "2 3", "10 4 2 4", "8 3"];
 
-function formatArea(area: number): string {
-    return Number.isInteger(area) ? String(area) : String(Number(area.toFixed(2)));
+function AreaTick({ x, y, payload }: XAxisTickContentProps) {
+    const area = payload.value;
+    return (
+        <text x={x} y={y} textAnchor="middle">
+            <tspan x={x} dy={12} fontSize={12} fill="var(--foreground)">
+                {area}㎡
+            </tspan>
+            <tspan x={x} dy={15} fontSize={11} fill="var(--muted-foreground)">
+                {formatArea(area, "pyeong")}
+            </tspan>
+        </text>
+    );
 }
 
 function formatAxisEok(manwon: number): string {
@@ -103,7 +115,7 @@ function AreaCurveTooltip({ active, label, payload, seriesMeta }: CustomTooltipP
     }
 
     const areaNumber = typeof label === "number" ? label : Number(label);
-    const areaText = Number.isFinite(areaNumber) ? `${formatArea(areaNumber)}㎡` : String(label);
+    const areaText = Number.isFinite(areaNumber) ? formatArea(areaNumber, "chart") : String(label);
 
     return (
         <div className="rounded-md border bg-card px-3 py-2.5 text-xs shadow-md">
@@ -193,12 +205,12 @@ export function AreaPriceChart({ data, onAreaSelect, disabled = false }: AreaPri
     const maxArea = sortedPoints[sortedPoints.length - 1]?.area ?? 0;
     const span = maxArea - minArea;
     const referenceLabelAnchor: "start" | "middle" | "end" =
-        span > 0 && currentArea <= minArea + span * 0.22
+        span > 0 && currentArea <= minArea + span * 0.3
             ? "start"
-            : span > 0 && currentArea >= maxArea - span * 0.22
+            : span > 0 && currentArea >= maxArea - span * 0.3
               ? "end"
               : "middle";
-    const currentAreaLabelText = `현재 ${formatArea(currentArea)}㎡`;
+    const currentAreaLabelText = `현재 ${formatArea(currentArea, "chart")}`;
 
     const renderReferenceLabel = React.useCallback(
         (props: { viewBox?: { x?: number; y?: number } }) => {
@@ -250,7 +262,8 @@ export function AreaPriceChart({ data, onAreaSelect, disabled = false }: AreaPri
     }));
 
     const chartSummaryLabel = [
-        `전용면적 ${formatArea(minArea)}㎡부터 ${formatArea(maxArea)}㎡까지 예상 거래가 곡선.`,
+        currentAreaLabelText,
+        `전용면적 ${formatArea(minArea)}부터 ${formatArea(maxArea)}까지 예상 거래가 곡선.`,
         ...summaryRows.map((row) => {
             const parts = row.values
                 .map((v) =>
@@ -259,7 +272,7 @@ export function AreaPriceChart({ data, onAreaSelect, disabled = false }: AreaPri
                         : `${v.label} 없음`,
                 )
                 .join(", ");
-            return `${formatArea(row.area)}㎡ ${parts}`;
+            return `${formatArea(row.area)} ${parts}`;
         }),
     ].join(" ");
 
@@ -271,7 +284,8 @@ export function AreaPriceChart({ data, onAreaSelect, disabled = false }: AreaPri
                         면적별 예상 가격 곡선
                     </h2>
                     <p className="text-sm text-muted-foreground">
-                        같은 조건에서 전용면적만 달라질 때의 예상 거래가 추이예요.
+                        같은 조건에서 전용면적만 달라질 때의 예상 거래가 추이예요. 평수는 전용면적
+                        기준이에요
                     </p>
                 </div>
 
@@ -314,7 +328,7 @@ export function AreaPriceChart({ data, onAreaSelect, disabled = false }: AreaPri
                     role="status"
                     className="rounded-md border border-dashed bg-muted/50 px-3.5 py-2.5 text-xs font-medium text-muted-foreground sm:text-[13px]"
                 >
-                    그래프는 {formatArea(minArea)}~{formatArea(maxArea)}㎡만 표시해요
+                    그래프는 {formatArea(minArea)}~{formatArea(maxArea)}만 표시해요
                 </p>
             )}
 
@@ -323,18 +337,19 @@ export function AreaPriceChart({ data, onAreaSelect, disabled = false }: AreaPri
                     config={chartConfig}
                     className="aspect-auto h-[230px] w-full sm:h-[250px]"
                 >
-                    <LineChart data={chartRows} margin={{ top: 28, right: 12, left: 0, bottom: 4 }}>
+                    <LineChart data={chartRows} margin={{ top: 28, right: 23, left: 0, bottom: 4 }}>
                         <CartesianGrid vertical={false} strokeDasharray="3 3" />
                         <XAxis
                             dataKey="area"
                             type="number"
                             domain={[minArea, maxArea]}
                             ticks={xTicks}
-                            tickFormatter={(value: number) => `${formatArea(value)}㎡`}
+                            interval={0}
+                            height={46}
                             tickLine={false}
                             axisLine={{ stroke: "var(--input)" }}
                             tickMargin={8}
-                            tick={{ fontSize: 12, fill: "var(--muted-foreground)" }}
+                            tick={AreaTick}
                         />
                         <YAxis
                             width={46}
@@ -418,7 +433,7 @@ export function AreaPriceChart({ data, onAreaSelect, disabled = false }: AreaPri
                     {summaryRows.map((row) => {
                         const cardContent = (
                             <>
-                                <div className="flex w-full items-center justify-between gap-2">
+                                <div className="flex w-full flex-wrap items-center justify-between gap-2">
                                     <span
                                         className={
                                             row.isSelected
@@ -426,7 +441,7 @@ export function AreaPriceChart({ data, onAreaSelect, disabled = false }: AreaPri
                                                 : "font-num text-sm font-bold text-foreground tabular-nums"
                                         }
                                     >
-                                        {formatArea(row.area)}㎡
+                                        {formatArea(row.area)}
                                     </span>
                                     {row.isSelected && (
                                         <span className="rounded-full border border-primary/40 bg-card px-2 py-0.5 text-[11px] font-bold text-accent-foreground">

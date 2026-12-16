@@ -1,6 +1,7 @@
 import { Building2 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
+import { formatArea } from "@/lib/format-area";
 import { Separator } from "@/components/ui/separator";
 
 import { AreaPriceChart } from "./area-price-chart";
@@ -57,7 +58,7 @@ export function PriceCalculatorView({
     theme,
     onThemeToggle,
 }: PriceCalculatorViewProps) {
-    const conditionSummary = `${value.gu} · ${value.area}㎡ · ${value.floor}층 · ${value.builtYear}년`;
+    const conditionSummary = `${value.gu} · ${formatArea(value.area)} · ${value.floor}층 · ${value.builtYear}년`;
 
     return (
         <div className="mx-auto flex w-full max-w-[1120px] flex-1 flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8">

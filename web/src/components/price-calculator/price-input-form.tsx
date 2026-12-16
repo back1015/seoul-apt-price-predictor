@@ -4,6 +4,7 @@ import * as React from "react";
 import { Calculator } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { formatArea } from "@/lib/format-area";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -66,7 +67,7 @@ function validateFields(
     } else if (Number.isNaN(area)) {
         errors.area = "전용면적은 숫자로 입력해 주세요.";
     } else if (area < bounds.area.min || area > bounds.area.max) {
-        errors.area = `${bounds.area.min}㎡ ~ ${bounds.area.max}㎡ 사이로 입력해 주세요.`;
+        errors.area = `${formatArea(bounds.area.min)} ~ ${formatArea(bounds.area.max)} 사이로 입력해 주세요.`;
     }
 
     const floor = parseNumber(floorText);
@@ -148,6 +149,7 @@ export function PriceInputForm({
         bounds,
     );
     const isValid = parsed !== null;
+    const area = parseNumber(areaText);
 
     const validPresets = React.useMemo(() => {
         if (!areaPresets) {
@@ -278,9 +280,19 @@ export function PriceInputForm({
                     </div>
 
                     <div className="flex flex-col gap-2">
-                        <Label htmlFor="apt-area" className="text-sm font-semibold">
-                            전용면적 (㎡)
-                        </Label>
+                        <div className="flex flex-wrap items-center justify-between gap-1">
+                            <Label htmlFor="apt-area" className="text-sm font-semibold">
+                                전용면적 (㎡)
+                            </Label>
+                            <output
+                                htmlFor="apt-area"
+                                className="text-sm font-semibold text-accent-foreground"
+                            >
+                                {!errors.area &&
+                                    area !== null &&
+                                    `전용 약 ${formatArea(area, "pyeong")}`}
+                            </output>
+                        </div>
                         <Input
                             id="apt-area"
                             type="number"
@@ -293,7 +305,11 @@ export function PriceInputForm({
                             onChange={(e) => handleAreaChange(e.target.value)}
                             className="h-12 min-h-12 rounded-md px-3.5 font-num text-base font-medium tabular-nums"
                             aria-invalid={Boolean(errors.area)}
-                            aria-describedby={errors.area ? "apt-area-error" : "apt-area-help"}
+                            aria-describedby={
+                                errors.area
+                                    ? "apt-area-error apt-area-note"
+                                    : "apt-area-help apt-area-note"
+                            }
                         />
                         {validPresets.length > 0 && (
                             <div
@@ -312,11 +328,11 @@ export function PriceInputForm({
                                             onClick={() => handleAreaChange(String(preset))}
                                             className={
                                                 isActive
-                                                    ? "min-h-11 rounded-[10px] border-primary bg-accent font-num text-sm font-semibold text-accent-foreground tabular-nums hover:bg-accent hover:text-accent-foreground dark:border-2 dark:border-primary dark:bg-accent dark:hover:bg-accent"
-                                                    : "min-h-11 rounded-[10px] font-num text-sm font-semibold tabular-nums hover:border-primary hover:text-primary dark:hover:border-primary dark:hover:text-primary"
+                                                    ? "h-auto min-h-11 rounded-[10px] px-1 py-1 whitespace-normal break-keep border-primary bg-accent font-num text-sm font-semibold text-accent-foreground tabular-nums hover:bg-accent hover:text-accent-foreground dark:border-2 dark:border-primary dark:bg-accent dark:hover:bg-accent"
+                                                    : "h-auto min-h-11 rounded-[10px] px-1 py-1 whitespace-normal break-keep font-num text-sm font-semibold tabular-nums hover:border-primary hover:text-primary dark:hover:border-primary dark:hover:text-primary"
                                             }
                                         >
-                                            {preset}㎡
+                                            {formatArea(preset)}
                                         </Button>
                                     );
                                 })}
@@ -332,9 +348,13 @@ export function PriceInputForm({
                             </p>
                         ) : (
                             <p id="apt-area-help" className="text-xs text-muted-foreground">
-                                입력 범위: {bounds.area.min}㎡ ~ {bounds.area.max}㎡
+                                입력 범위: {formatArea(bounds.area.min)} ~{" "}
+                                {formatArea(bounds.area.max)}
                             </p>
                         )}
+                        <p id="apt-area-note" className="text-xs text-muted-foreground">
+                            평수는 전용면적 기준이에요
+                        </p>
                     </div>
 
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -417,7 +437,7 @@ export function PriceInputForm({
                     {onSubmit && (
                         <Button
                             type="submit"
-                            className="mt-1 min-h-[52px] w-full rounded-md text-base font-bold"
+                            className="mt-1 min-h-[52px] w-full cursor-pointer rounded-md text-base font-bold"
                             disabled={disabled || !isValid}
                         >
                             <Calculator className="size-4" aria-hidden="true" />
