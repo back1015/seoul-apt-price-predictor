@@ -10,6 +10,8 @@ export { PriceInputForm } from "./price-input-form";
 export type { PriceInputFormProps } from "./price-input-form";
 export { PriceResultCards } from "./price-result-cards";
 export type { PriceResultCardsProps } from "./price-result-cards";
+export { ThemeToggle } from "./theme-toggle";
+export type { ThemeToggleProps } from "./theme-toggle";
 export type {
     AptInput,
     AreaCurveData,
@@ -22,4 +24,5 @@ export type {
     NumericInputField,
     NumericRange,
     PredictionResult,
+    Theme,
 } from "./types";

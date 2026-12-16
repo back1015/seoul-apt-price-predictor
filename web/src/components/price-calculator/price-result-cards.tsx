@@ -35,7 +35,7 @@ export function PriceResultCards({
                     )}
 
                     <div className="flex flex-col items-center gap-3 rounded-md border border-dashed bg-muted/40 px-5 py-12 text-center">
-                        <div className="flex size-11 items-center justify-center rounded-full bg-accent text-primary">
+                        <div className="flex size-11 items-center justify-center rounded-full bg-accent text-accent-foreground">
                             <Calculator className="size-5" aria-hidden="true" />
                         </div>
                         <p className="text-sm font-medium text-foreground sm:text-[15px]">
@@ -88,7 +88,7 @@ export function PriceResultCards({
     return (
         <div aria-live="polite" className="flex flex-col gap-5">
             {/* 큰 남색 히어로 카드 */}
-            <article className="flex flex-col gap-4 rounded-2xl bg-hero p-6 text-hero-foreground shadow-sm sm:p-8">
+            <article className="flex flex-col gap-4 rounded-2xl bg-hero p-6 text-hero-foreground shadow-sm sm:p-8 dark:border dark:border-hero-border">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                     {conditionSummary ? (
                         <span className="inline-flex items-center rounded-full bg-white/12 px-3 py-1.5 text-xs font-semibold text-hero-foreground sm:text-[13px]">

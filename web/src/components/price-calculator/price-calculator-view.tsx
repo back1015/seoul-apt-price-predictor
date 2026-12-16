@@ -6,6 +6,7 @@ import { Separator } from "@/components/ui/separator";
 import { AreaPriceChart } from "./area-price-chart";
 import { PriceInputForm } from "./price-input-form";
 import { PriceResultCards } from "./price-result-cards";
+import { ThemeToggle } from "./theme-toggle";
 import type {
     AptInput,
     AreaCurveData,
@@ -14,6 +15,7 @@ import type {
     InputField,
     NumericInputField,
     PredictionResult,
+    Theme,
 } from "./types";
 
 export interface PriceCalculatorViewProps {
@@ -31,6 +33,8 @@ export interface PriceCalculatorViewProps {
     referenceMonth?: string;
     disabled?: boolean;
     emptyMessage?: string;
+    theme?: Theme;
+    onThemeToggle?: () => void;
 }
 
 const UPCOMING_TABS = ["예산 우선", "조건 우선"] as const;
@@ -50,6 +54,8 @@ export function PriceCalculatorView({
     referenceMonth,
     disabled = false,
     emptyMessage,
+    theme,
+    onThemeToggle,
 }: PriceCalculatorViewProps) {
     const conditionSummary = `${value.gu} · ${value.area}㎡ · ${value.floor}층 · ${value.builtYear}년`;
 
@@ -90,6 +96,7 @@ export function PriceCalculatorView({
                             {referenceMonth}
                         </Badge>
                     )}
+                    {onThemeToggle && <ThemeToggle theme={theme} onToggle={onThemeToggle} />}
                 </div>
             </header>
 
@@ -100,7 +107,7 @@ export function PriceCalculatorView({
                 <button
                     type="button"
                     aria-current="page"
-                    className="inline-flex min-h-11 items-center justify-center rounded-md bg-hero px-3 text-sm font-semibold text-hero-foreground sm:rounded-full sm:px-5 sm:text-[15px]"
+                    className="inline-flex min-h-11 items-center justify-center rounded-md bg-tab-active px-3 text-sm font-semibold text-tab-active-foreground sm:rounded-full sm:px-5 sm:text-[15px]"
                 >
                     시세 계산
                 </button>

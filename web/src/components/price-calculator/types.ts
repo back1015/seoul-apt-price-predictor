@@ -57,3 +57,5 @@ export interface GuMapData {
     districts: readonly GuMapDistrict[];
     riverPath?: string;
 }
+
+export type Theme = "light" | "dark";

@@ -212,7 +212,7 @@ export function AreaPriceChart({ data, onAreaSelect, disabled = false }: AreaPri
                     x={x}
                     y={y - 10}
                     textAnchor={referenceLabelAnchor}
-                    fill="var(--hero)"
+                    fill="var(--chart-reference)"
                     fontSize={12}
                     fontWeight={700}
                 >
@@ -332,9 +332,9 @@ export function AreaPriceChart({ data, onAreaSelect, disabled = false }: AreaPri
                             ticks={xTicks}
                             tickFormatter={(value: number) => `${formatArea(value)}㎡`}
                             tickLine={false}
-                            axisLine={{ stroke: "var(--border)" }}
+                            axisLine={{ stroke: "var(--input)" }}
                             tickMargin={8}
-                            tick={{ fontSize: 12 }}
+                            tick={{ fontSize: 12, fill: "var(--muted-foreground)" }}
                         />
                         <YAxis
                             width={46}
@@ -342,7 +342,7 @@ export function AreaPriceChart({ data, onAreaSelect, disabled = false }: AreaPri
                             tickLine={false}
                             axisLine={false}
                             tickMargin={6}
-                            tick={{ fontSize: 12 }}
+                            tick={{ fontSize: 12, fill: "var(--muted-foreground)" }}
                         />
                         <ChartTooltip
                             cursor={{
@@ -356,7 +356,7 @@ export function AreaPriceChart({ data, onAreaSelect, disabled = false }: AreaPri
                         {isCurrentInRange && (
                             <ReferenceLine
                                 x={currentArea}
-                                stroke="var(--hero)"
+                                stroke="var(--chart-reference)"
                                 strokeWidth={1.5}
                                 strokeDasharray="4 4"
                                 label={renderReferenceLabel}
@@ -378,7 +378,7 @@ export function AreaPriceChart({ data, onAreaSelect, disabled = false }: AreaPri
                                     dot={false}
                                     activeDot={{
                                         r: 5,
-                                        fill: "#ffffff",
+                                        fill: "var(--card)",
                                         stroke: color,
                                         strokeWidth: 2.5,
                                     }}
@@ -400,7 +400,7 @@ export function AreaPriceChart({ data, onAreaSelect, disabled = false }: AreaPri
                                         x={currentArea}
                                         y={price}
                                         r={5.5}
-                                        fill="#ffffff"
+                                        fill="var(--card)"
                                         stroke={color}
                                         strokeWidth={3}
                                     />
@@ -422,14 +422,14 @@ export function AreaPriceChart({ data, onAreaSelect, disabled = false }: AreaPri
                                     <span
                                         className={
                                             row.isSelected
-                                                ? "font-num text-sm font-bold text-primary tabular-nums"
+                                                ? "font-num text-sm font-bold text-accent-foreground tabular-nums"
                                                 : "font-num text-sm font-bold text-foreground tabular-nums"
                                         }
                                     >
                                         {formatArea(row.area)}㎡
                                     </span>
                                     {row.isSelected && (
-                                        <span className="rounded-full border border-primary/30 bg-card px-2 py-0.5 text-[11px] font-bold text-primary">
+                                        <span className="rounded-full border border-primary/40 bg-card px-2 py-0.5 text-[11px] font-bold text-accent-foreground">
                                             현재 선택
                                         </span>
                                     )}
@@ -476,8 +476,8 @@ export function AreaPriceChart({ data, onAreaSelect, disabled = false }: AreaPri
                                     onClick={() => onAreaSelect(row.area)}
                                     className={
                                         row.isSelected
-                                            ? "flex min-h-11 w-full cursor-pointer flex-col gap-2 rounded-md border-2 border-primary bg-accent px-4 py-3.5 text-left transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60"
-                                            : "flex min-h-11 w-full cursor-pointer flex-col gap-2 rounded-md border bg-muted/40 px-4 py-3.5 text-left transition-colors hover:border-primary/60 hover:bg-muted/70 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+                                            ? "flex min-h-11 w-full cursor-pointer flex-col gap-2 rounded-md border-2 border-primary bg-accent px-4 py-3.5 text-left transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+                                            : "flex min-h-11 w-full cursor-pointer flex-col gap-2 rounded-md border bg-muted/40 px-4 py-3.5 text-left transition-colors hover:border-primary/60 hover:bg-muted/70 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60"
                                     }
                                 >
                                     {cardContent}
