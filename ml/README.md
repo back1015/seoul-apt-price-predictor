@@ -1,6 +1,6 @@
 # ml/ — 데이터 수집과 모델 학습
 
-데이터 수집과 `split_by_date()`까지 끝났고, 다음은 `fit_transform()`이에요. 남은 함수의 `TODO`를 채워 가며 완성합니다.
+데이터 수집과 전처리(`preprocess.py`)까지 끝났고, 다음은 기준 모델(3단계)이에요. 남은 함수의 `TODO`를 채워 가며 완성합니다.
 
 ## 준비
 
@@ -48,7 +48,7 @@ python verify.py    # 6단계: model.json만으로 순전파 → 기대값과 �
 - [x] `load_raw()`, `clean()` — 해제 거래 제거, 거래금액 쉼표 제거, 날짜·숫자 변환, 구 이름 → 193,381행 × 8열, 결측 0개
 - [x] `add_features()` — year, month, age 추가 → 193,381행 × 11열, 결측 0개. 준공 전 거래 6건은 나이가 음수라 0으로 맞춤 (웹 전처리도 똑같이)
 - [x] `split_by_date()` — 마지막 6개월 = 검증 → train 161,539행(2023-11 ~ 2026-04), valid 31,842행(2026-05 ~ 2026-10)
-- [ ] `fit_transform()` — get_dummies + reindex, StandardScaler는 train에만 fit, log1p, `FeatureSpec` 채우기
+- [x] `fit_transform()` — get_dummies + reindex, StandardScaler는 train에만 fit, log1p, `FeatureSpec` 채우기 → X_train 161,539행 × 30열(숫자 5 + 구 25), X_valid 31,842행 × 30열, 결측 0개, 기준 달 2026-10
 
 **3. 기준 모델**
 - [ ] `evaluate.py` `rmsle()`
