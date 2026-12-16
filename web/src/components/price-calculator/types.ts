@@ -5,9 +5,9 @@ export interface AptInput {
     builtYear: number;
 }
 
-export type NumericInputField = "area" | "floor" | "builtYear";
+export type NumericInputField = "area" | "builtYear";
 
-export type InputField = "gu" | NumericInputField;
+export type InputField = "gu" | "floor" | NumericInputField;
 
 export interface NumericRange {
     min: number;

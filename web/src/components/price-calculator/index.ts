@@ -4,6 +4,7 @@ export { ApartmentIllustration } from "./apartment-illustration";
 export type { ApartmentIllustrationProps } from "./apartment-illustration";
 export { AreaPriceChart } from "./area-price-chart";
 export type { AreaPriceChartProps } from "./area-price-chart";
+export { formatFloorLabel } from "./format-floor";
 export { formatPriceManwon, formatPriceParts } from "./format-price";
 export type { FormatPriceOptions, PricePart } from "./format-price";
 export { GuLocationMap } from "./gu-location-map";

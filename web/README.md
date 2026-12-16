@@ -55,6 +55,7 @@ public/model.json → 규격 검사 → 입력을 숫자 30개로 변환 → 가
 | 위치 지도는 지도 API 대신 SVG로 직접 그리기                   | 구가 서울 어디쯤인지만 보여 주면 되므로 인증키, 요금, 외부 요청이 필요 없음                                                                                                                                                    |
 | 다크 모드는 기기 설정을 따르다가 버튼으로 고르면 그 값을 기억 | 브라우저 저장소에 `light`나 `dark`만 저장하고, 다른 값이 들어 있으면 무시함                                                                                                                                                    |
 | 모드를 정하는 스크립트를 HTML에 직접 넣지 않고 파일로 분리    | `dangerouslySetInnerHTML` 없이 첫 화면의 번쩍임을 막기 위해. 먼저 실행돼야 하므로 그 한 줄만 ESLint `no-sync-scripts` 예외                                                                                                     |
+| 층수 입력을 숫자칸 대신 네이티브 `<select>`로                 | 휴대폰 숫자 키패드에 음수(`-`) 기호가 없어 지하층을 넣지 못하는 문제를 막고, 거래 데이터에 없는 0층을 제외한 유효 범위만 선택하게 하기 위해                                                                                    |
 
 ## 위치 지도 데이터
 
@@ -107,10 +108,11 @@ Vercel에 배포했습니다: https://apt-price-calculator.vercel.app
 | 파일                         | 역할                                                                                                                                                                                                                                           |
 | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `types.ts`                   | `AptInput`, `NumericRange`, `InputBounds`, `PredictionResult` 타입 정의                                                                                                                                                                        |
+| `format-floor.ts`            | 층수 정수를 `"지하 1층"`·`"10층"` 문자열(`formatFloorLabel`)로 변환 (입력 폼·결과 카드 공용)                                                                                                                                                   |
 | `format-price.ts`            | 만원 단위 숫자를 숫자·단위 조각(`formatPriceParts`)과 `"약 12억 3,400만원"` 문자열(`formatPriceManwon`)로 변환                                                                                                                                 |
 | `animated-price.tsx`         | 예상 거래가 숫자 카운트업(첫 등장 85%→최종가, 면적 변경 시 이어지기, 최종값 폭 예약으로 흔들림 방지, 대표 카드 숫자·단위 분리, `prefers-reduced-motion` 즉시 표시, `sr-only` 최종값)                                                           |
 | `apartment-illustration.tsx` | 대표 카드 오른쪽 아래 아파트 SVG 그림(`aria-hidden`). 입력한 층에 맞춰 가운데 건물 창문 1개에 노란 불 표시                                                                                                                                     |
-| `price-input-form.tsx`       | 자치구·전용면적·층수·준공연도 입력 폼 (빈칸·범위 초과 시 입력칸 아래 안내 및 계산 차단, 라벨·`aria-invalid`·`aria-describedby`·`role="alert"` 적용, 44px 이상 터치 영역)                                                                       |
+| `price-input-form.tsx`       | 자치구·전용면적·층수·준공연도 입력 폼 (층수는 0층 제외 네이티브 `<select>`, 면적·준공연도 빈칸·범위 초과 시 입력칸 아래 안내 및 계산 차단, 라벨·`aria-invalid`·`aria-describedby`·`role="alert"` 적용, 44px 이상 터치 영역)                    |
 | `gu-location-map.tsx`        | 선택한 구를 강조하는 보기 전용 위치 지도(`GuLocationMap`)와 공통 지도 SVG(`SeoulGuMapSvg`, 입력 카드·가격 카드 공용). 구 이름과 위치 설명을 글로도 표시하고, 데이터에 없는 구면 그리지 않음                                                    |
 | `theme-toggle.tsx`           | 밝은·어두운 모드 전환 버튼. 저장소를 직접 다루지 않고 콜백만 실행                                                                                                                                                                              |
 | `price-result-cards.tsx`     | 대표 예측(`highlight: true` 또는 첫 번째 항목)을 단색 파랑 카드(20px 모서리·왼쪽 정렬·카운트업·선택 구 강조 서울 지도와 층수 불빛 아파트 그림 나란히 배치)에, 나머지를 비교 카드(12px)에 표시 (두 예측 차이 요약, 빈 상태 안내, `isDemo` 표시) |
@@ -124,7 +126,7 @@ Vercel에 배포했습니다: https://apt-price-calculator.vercel.app
 - `guMap?`: 위치 지도 데이터 (`GuMapData`). 없으면 지도를 표시하지 않음
 - `bounds`: 전용면적·층수·준공연도의 `{ min, max }` 범위 (`InputBounds`)
 - `value` / `onChange`: 현재 입력값(`AptInput`)과 유효한 값 변경 콜백. 바뀐 칸을 `"gu" | "area" | "floor" | "builtYear"`로 함께 전달
-- `onInvalidInput?`: 숫자 입력칸에 빈칸·범위 밖 등 유효하지 않은 값이 입력되어 `onChange`가 호출되지 않을 때 실행되는 콜백. 어느 칸인지 `"area" | "floor" | "builtYear"`로 전달
+- `onInvalidInput?`: 숫자 입력칸에 빈칸·범위 밖 등 유효하지 않은 값이 입력되어 `onChange`가 호출되지 않을 때 실행되는 콜백. 어느 칸인지 `"area" | "builtYear"`로 전달
 - `onSubmit?`: 모든 입력이 유효할 때 실행되는 계산 제출 콜백
 - `areaPresets?`: 전용면적 빠른 선택 버튼 목록 (`readonly number[]`)
 - `predictions`: 결과 카드에 표시할 예측 결과 배열 (`readonly PredictionResult[]`)
