@@ -44,25 +44,11 @@ function groupBySpace(parts: readonly PricePart[]): PricePart[][] {
     return groups.filter((group) => group.length > 0);
 }
 
-function HeroPriceText({
-    value,
-    prefix,
-    nowrap = false,
-}: {
-    value: number;
-    prefix: string;
-    nowrap?: boolean;
-}) {
+function HeroPriceText({ value, prefix }: { value: number; prefix: string }) {
     const groups = groupBySpace(formatPriceParts(value, { prefix }));
 
     return (
-        <span
-            className={
-                nowrap
-                    ? "inline-flex items-baseline gap-x-2 leading-[1.15] whitespace-nowrap"
-                    : "inline-flex flex-wrap items-baseline justify-start gap-x-2 leading-[1.15]"
-            }
-        >
+        <span className="inline-flex flex-wrap items-baseline justify-start gap-x-2 leading-[1.15]">
             {groups.map((group, groupIndex) => (
                 <span key={groupIndex} className="inline-flex items-baseline whitespace-nowrap">
                     {group.map((part, partIndex) => {
@@ -167,19 +153,19 @@ export function AnimatedPrice({
             <span
                 className={
                     className
-                        ? `relative inline-block max-w-full align-baseline ${className}`
-                        : "relative inline-block max-w-full align-baseline"
+                        ? `grid w-full max-w-full align-baseline ${className}`
+                        : "grid w-full max-w-full align-baseline"
                 }
             >
-                <span className="invisible block select-none" aria-hidden="true">
+                <span className="invisible col-start-1 row-start-1 select-none" aria-hidden="true">
                     <HeroPriceText value={value} prefix={prefix} />
                 </span>
                 <span
-                    className="absolute top-0 left-0 whitespace-nowrap"
+                    className="col-start-1 row-start-1"
                     aria-hidden="true"
                     suppressHydrationWarning
                 >
-                    <HeroPriceText value={displayValue} prefix={prefix} nowrap />
+                    <HeroPriceText value={displayValue} prefix={prefix} />
                 </span>
                 <span className="sr-only">{finalText}</span>
             </span>

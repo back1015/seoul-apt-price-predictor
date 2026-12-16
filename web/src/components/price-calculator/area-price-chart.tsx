@@ -278,7 +278,7 @@ export function AreaPriceChart({ data, onAreaSelect, disabled = false }: AreaPri
     ].join(" ");
 
     return (
-        <article className="flex min-w-0 flex-1 flex-col gap-5 rounded-2xl border bg-card p-5 shadow-sm sm:p-6">
+        <article className="flex min-w-0 flex-1 flex-col gap-5 rounded-lg border bg-card p-5 sm:p-6">
             <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="flex flex-col gap-1">
                     <h2 className="text-lg font-bold tracking-tight text-foreground">

@@ -98,24 +98,25 @@ Vercel에 배포했습니다: https://apt-price-calculator.vercel.app
 - 개발 서버 화면에서 25개 구를 모두 선택해 지도 모양, 구 이름, 설명이 함께 바뀌는 것 확인. 390px에서 가로 넘침 없음
 - 빌드한 화면에서 다크 모드 확인: 기기 설정 따라가기, 고른 모드 기억, 새로고침 때 번쩍임 없음, 모드를 바꿔도 입력값과 결과 유지
 - 배포된 사이트에서도 같은 조작으로 같은 예측가 확인 (면적별 곡선 추가 전)
+- 카드 그림자 제거(떠 있는 선택 목록·그래프 툴팁 유지), 모서리 위계(가격 카드 20px / 입력·그래프·비교 카드 12px / 입력칸·버튼·요약 칸 8px), 가격 카드 내 서울 구 지도+아파트 그림 분리 배치 적용 후 `npm test`(18건), `tsc --noEmit`, `npm run lint`, `npm run format:check`, `npm run build` 통과 확인. 390·640·768·1024·1280·1440px, 밝은·어두운 모드에서 가로 넘침과 글자·그림 겹침 없음 확인
 
 ## `src/components/price-calculator/` 컴포넌트 구성
 
 모델 종류(`linear`, `mlp` 등)를 모르고 입력값과 예측가 props만 주고받도록 분리했습니다. 구 목록, 입력 범위(`min`/`max`), 기준 월은 하드코딩하지 않고 모두 props로 받습니다.
 
-| 파일                         | 역할                                                                                                                                                                                    |
-| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `types.ts`                   | `AptInput`, `NumericRange`, `InputBounds`, `PredictionResult` 타입 정의                                                                                                                 |
-| `format-price.ts`            | 만원 단위 숫자를 숫자·단위 조각(`formatPriceParts`)과 `"약 12억 3,400만원"` 문자열(`formatPriceManwon`)로 변환                                                                          |
-| `animated-price.tsx`         | 예상 거래가 숫자 카운트업(첫 등장 85%→최종가, 면적 변경 시 이어지기, 최종값 폭 예약으로 흔들림 방지, 대표 카드 숫자·단위 분리, `prefers-reduced-motion` 즉시 표시, `sr-only` 최종값)    |
-| `apartment-illustration.tsx` | 대표 카드 오른쪽 아래 아파트 SVG 그림(`aria-hidden`). 입력한 층에 맞춰 가운데 건물 창문 1개에 노란 불 표시                                                                              |
-| `price-input-form.tsx`       | 자치구·전용면적·층수·준공연도 입력 폼 (빈칸·범위 초과 시 입력칸 아래 안내 및 계산 차단, 라벨·`aria-invalid`·`aria-describedby`·`role="alert"` 적용, 44px 이상 터치 영역)                |
-| `gu-location-map.tsx`        | 선택한 구를 강조하는 보기 전용 위치 지도. 구 이름과 위치 설명을 글로도 표시하고, 데이터에 없는 구면 그리지 않음                                                                         |
-| `theme-toggle.tsx`           | 밝은·어두운 모드 전환 버튼. 저장소를 직접 다루지 않고 콜백만 실행                                                                                                                       |
-| `price-result-cards.tsx`     | 대표 예측(`highlight: true` 또는 첫 번째 항목)을 단색 파랑 카드(왼쪽 정렬·카운트업·층수 불빛 아파트 그림)에, 나머지를 비교 카드에 표시 (두 예측 차이 요약, 빈 상태 안내, `isDemo` 표시) |
-| `price-calculator-view.tsx`  | 헤더·예시 데이터 배지·탭 3개(시세 계산 활성, 예산 우선/조건 우선 비활성 준비 중)·2열 반응형 배치·출처/안내 푸터를 묶은 전체 뷰                                                          |
-| `area-price-chart.tsx`       | 면적별 가격 곡선(Recharts)과 주요 면적 요약 버튼(`onAreaSelect`가 있을 때만 누를 수 있음). 시리즈 수에 맞춰 선이 늘어나고, 현재 면적을 점선과 점으로 표시                               |
-| `index.ts`                   | 위 컴포넌트·포맷터·타입 barrel export (`@/components/price-calculator`)                                                                                                                 |
+| 파일                         | 역할                                                                                                                                                                                                                                           |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `types.ts`                   | `AptInput`, `NumericRange`, `InputBounds`, `PredictionResult` 타입 정의                                                                                                                                                                        |
+| `format-price.ts`            | 만원 단위 숫자를 숫자·단위 조각(`formatPriceParts`)과 `"약 12억 3,400만원"` 문자열(`formatPriceManwon`)로 변환                                                                                                                                 |
+| `animated-price.tsx`         | 예상 거래가 숫자 카운트업(첫 등장 85%→최종가, 면적 변경 시 이어지기, 최종값 폭 예약으로 흔들림 방지, 대표 카드 숫자·단위 분리, `prefers-reduced-motion` 즉시 표시, `sr-only` 최종값)                                                           |
+| `apartment-illustration.tsx` | 대표 카드 오른쪽 아래 아파트 SVG 그림(`aria-hidden`). 입력한 층에 맞춰 가운데 건물 창문 1개에 노란 불 표시                                                                                                                                     |
+| `price-input-form.tsx`       | 자치구·전용면적·층수·준공연도 입력 폼 (빈칸·범위 초과 시 입력칸 아래 안내 및 계산 차단, 라벨·`aria-invalid`·`aria-describedby`·`role="alert"` 적용, 44px 이상 터치 영역)                                                                       |
+| `gu-location-map.tsx`        | 선택한 구를 강조하는 보기 전용 위치 지도(`GuLocationMap`)와 공통 지도 SVG(`SeoulGuMapSvg`, 입력 카드·가격 카드 공용). 구 이름과 위치 설명을 글로도 표시하고, 데이터에 없는 구면 그리지 않음                                                    |
+| `theme-toggle.tsx`           | 밝은·어두운 모드 전환 버튼. 저장소를 직접 다루지 않고 콜백만 실행                                                                                                                                                                              |
+| `price-result-cards.tsx`     | 대표 예측(`highlight: true` 또는 첫 번째 항목)을 단색 파랑 카드(20px 모서리·왼쪽 정렬·카운트업·선택 구 강조 서울 지도와 층수 불빛 아파트 그림 나란히 배치)에, 나머지를 비교 카드(12px)에 표시 (두 예측 차이 요약, 빈 상태 안내, `isDemo` 표시) |
+| `price-calculator-view.tsx`  | 헤더·예시 데이터 배지·탭 3개(시세 계산 활성, 예산 우선/조건 우선 비활성 준비 중)·2열 반응형 배치·출처/안내 푸터를 묶은 전체 뷰                                                                                                                 |
+| `area-price-chart.tsx`       | 면적별 가격 곡선(Recharts)과 주요 면적 요약 버튼(`onAreaSelect`가 있을 때만 누를 수 있음). 시리즈 수에 맞춰 선이 늘어나고, 현재 면적을 점선과 점으로 표시                                                                                      |
+| `index.ts`                   | 위 컴포넌트·포맷터·타입 barrel export (`@/components/price-calculator`)                                                                                                                                                                        |
 
 ### `PriceCalculatorView` 주요 Props
 
