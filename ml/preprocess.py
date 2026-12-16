@@ -9,8 +9,9 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from sklearn.preprocessing import StandardScaler
 
-from config import RAW_CSV, SEOUL_LAWD_CODES, VALID_MONTHS
+from config import CATEGORY_COLS, NUMERIC_COLS, RAW_CSV, SEOUL_LAWD_CODES, TARGET_COL, VALID_MONTHS
 
 
 @dataclass
@@ -67,14 +68,24 @@ def clean(raw: pd.DataFrame) -> pd.DataFrame:
 
 def add_features(df: pd.DataFrame) -> pd.DataFrame:
     """date → year, month / 건물 나이 age = year - built_year 같은 파생 열 추가."""
-    raise NotImplementedError
+    df = df.copy()
+    df["year"] = df["date"].dt.year
+    df["month"] = df["date"].dt.month
+    df["age"] = (df["year"] - df["built_year"]).clip(lower=0)
+    return df
 
 
 def split_by_date(
     df: pd.DataFrame, valid_months: int = VALID_MONTHS
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """무작위가 아니라 날짜순 분할: 마지막 valid_months 개월 = 검증."""
-    raise NotImplementedError
+    ym = df["date"].dt.to_period("M")
+    last_train_ym = ym.max() - valid_months
+
+    train = df[ym <= last_train_ym].copy()
+    valid = df[ym > last_train_ym].copy()
+
+    return train, valid
 
 
 def fit_transform(
@@ -84,10 +95,32 @@ def fit_transform(
 
     반환: X_train, y_train, X_valid, y_valid, spec
 
-    TODO:
-    - pd.get_dummies(CATEGORY_COLS) → valid는 .reindex(columns=train 열, fill_value=0)
-    - StandardScaler는 **train에만 fit** (누수 방지), NUMERIC_COLS에만 적용
-    - y = np.log1p(price)
-    - spec에 열 순서, scaler mean_/scale_, gu 목록, 기준 달 채우기
+    - 구는 원핫으로 바꾸고, valid 열은 train 열 순서에 맞춘다
+    - 스케일러는 train에만 fit하고 숫자 열에만 적용한다 (누수 방지)
+    - y는 log1p(price)
+    - spec에는 웹이 같은 전처리를 하는 데 필요한 값을 담는다
     """
-    raise NotImplementedError
+    feature_cols = NUMERIC_COLS + CATEGORY_COLS
+    X_train = pd.get_dummies(train[feature_cols], columns=CATEGORY_COLS, dtype=float)
+    X_valid = pd.get_dummies(valid[feature_cols], columns=CATEGORY_COLS, dtype=float).reindex(
+        columns=X_train.columns, fill_value=0
+    )
+
+    scaler = StandardScaler()
+    X_train[NUMERIC_COLS] = scaler.fit_transform(X_train[NUMERIC_COLS])
+    X_valid[NUMERIC_COLS] = scaler.transform(X_valid[NUMERIC_COLS])
+
+    # price log1p 적용
+    y_train = np.log1p(train[TARGET_COL].to_numpy())
+    y_valid = np.log1p(valid[TARGET_COL].to_numpy())
+
+    spec = FeatureSpec(
+        features=X_train.columns.to_list(),
+        scaler_cols=NUMERIC_COLS,
+        scaler_mean=scaler.mean_.tolist(),  # type: ignore
+        scaler_scale=scaler.scale_.tolist(),  # type: ignore
+        gu_list=sorted(train["gu"].unique()),
+        reference_ym=valid["date"].max().strftime("%Y-%m"),
+    )
+
+    return X_train.to_numpy(), y_train, X_valid.to_numpy(), y_valid, spec

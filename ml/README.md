@@ -1,6 +1,6 @@
 # ml/ — 데이터 수집과 모델 학습
 
-뼈대만 있어요. 각 함수의 `TODO`를 채워 가며 완성합니다.
+데이터 수집과 전처리(`preprocess.py`)까지 끝났고, 다음은 기준 모델(3단계)이에요. 남은 함수의 `TODO`를 채워 가며 완성합니다.
 
 ## 준비
 
@@ -24,18 +24,20 @@ python verify.py    # 6단계: model.json만으로 순전파 → 기대값과 �
 **0. 준비**
 - [x] Python 가상환경(venv) 만들기
 - [x] `pip install -r requirements.txt ipykernel`
-- [ ] 공공데이터포털 "국토교통부_아파트 매매 실거래가 자료" 활용신청
-- [ ] `.env.example` → `.env` 복사 후 Decoding 키 넣기
+- [x] 공공데이터포털 "국토교통부_아파트 매매 실거래가 자료" 활용신청
+- [x] `.env.example` → `.env` 복사 후 Decoding 키 넣기
 - [ ] VS Code 인터프리터를 `ml/.venv`로 선택, `scratch.ipynb` 만들기 (`.gitignore`에 추가)
 
 **1. 데이터 수집 (`collect.py`)**
-- [ ] `get_service_key()` — 키 읽기 (`len(key)`만 확인)
-- [ ] `fetch_month()` — 강남구(11680) 한 달, 1페이지만 호출해서 XML 눈으로 보기
-- [ ] `parse_items()` — `item` → dict 목록 → DataFrame 확인
-- [ ] `fetch_month()` 보완 — `resultCode` 확인, `totalCount`로 페이지 넘기기, `time.sleep`
-- [ ] `month_range()` — YYYYMM 목록
-- [ ] `collect()` — 구 2개 × 2개월로 시험 → 25개 구 × 36개월로 확장
-- [ ] `main()` — CSV 저장 후 다시 열어 행 수·열 이름 확인
+- [x] `get_service_key()` — 키 읽기 (`len(key)`만 확인)
+- [x] `fetch_month()` — 강남구(11680) 한 달, 1페이지만 호출해서 XML 눈으로 보기
+- [x] `parse_items()` — `item` → dict 목록 → DataFrame 확인
+- [x] `fetch_month()` 보완 — `resultCode` 확인, `totalCount`로 페이지 넘기기, `time.sleep`
+- [x] `month_range()` — YYYYMM 목록
+- [x] `collect()` — 구 2개 × 2개월로 시험 → 25개 구 × 36개월로 확장
+- [x] `main()` — CSV 저장 후 다시 열어 행 수·열 이름 확인
+
+결과: `data/apt_trades.csv` 204,466행 × 21열, 서울 25개 구, 2023년 11월 ~ 2026년 10월 (36개월)
 
 **1-2. EDA**
 - [ ] area·floor·built_year 범위 (`describe()`) 메모 → 웹 폼 min/max
@@ -43,10 +45,10 @@ python verify.py    # 6단계: model.json만으로 순전파 → 기대값과 �
 - [ ] 마지막 1~2개월 거래 수 확인 (신고 지연)
 
 **2. 전처리 (`preprocess.py`)**
-- [ ] `load_raw()`, `clean()` — 해제 거래 제거, 거래금액 쉼표 제거, 날짜·숫자 변환, 구 이름
-- [ ] `add_features()` — year, month, age
-- [ ] `split_by_date()` — 마지막 6개월 = 검증
-- [ ] `fit_transform()` — get_dummies + reindex, StandardScaler는 train에만 fit, log1p, `FeatureSpec` 채우기
+- [x] `load_raw()`, `clean()` — 해제 거래 제거, 거래금액 쉼표 제거, 날짜·숫자 변환, 구 이름 → 193,381행 × 8열, 결측 0개
+- [x] `add_features()` — year, month, age 추가 → 193,381행 × 11열, 결측 0개. 준공 전 거래 6건은 나이가 음수라 0으로 맞춤 (웹 전처리도 똑같이)
+- [x] `split_by_date()` — 마지막 6개월 = 검증 → train 161,539행(2023-11 ~ 2026-04), valid 31,842행(2026-05 ~ 2026-10)
+- [x] `fit_transform()` — get_dummies + reindex, StandardScaler는 train에만 fit, log1p, `FeatureSpec` 채우기 → X_train 161,539행 × 30열(숫자 5 + 구 25), X_valid 31,842행 × 30열, 결측 0개, 기준 달 2026-10
 
 **3. 기준 모델**
 - [ ] `evaluate.py` `rmsle()`
