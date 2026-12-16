@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { Check } from "lucide-react";
 import {
     CartesianGrid,
     Line,
@@ -277,7 +278,7 @@ export function AreaPriceChart({ data, onAreaSelect, disabled = false }: AreaPri
     ].join(" ");
 
     return (
-        <article className="flex min-w-0 flex-col gap-5 rounded-2xl border bg-card p-5 shadow-sm sm:p-7">
+        <article className="flex min-w-0 flex-1 flex-col gap-5 rounded-2xl border bg-card p-5 shadow-sm sm:p-6">
             <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="flex flex-col gap-1">
                     <h2 className="text-lg font-bold tracking-tight text-foreground">
@@ -332,10 +333,10 @@ export function AreaPriceChart({ data, onAreaSelect, disabled = false }: AreaPri
                 </p>
             )}
 
-            <div className="min-w-0" role="img" aria-label={chartSummaryLabel}>
+            <div className="flex min-w-0 flex-1 flex-col" role="img" aria-label={chartSummaryLabel}>
                 <ChartContainer
                     config={chartConfig}
-                    className="aspect-auto h-[230px] w-full sm:h-[250px]"
+                    className="aspect-auto h-full min-h-[230px] w-full flex-1 sm:min-h-[250px]"
                 >
                     <LineChart data={chartRows} margin={{ top: 28, right: 23, left: 0, bottom: 4 }}>
                         <CartesianGrid vertical={false} strokeDasharray="3 3" />
@@ -427,25 +428,30 @@ export function AreaPriceChart({ data, onAreaSelect, disabled = false }: AreaPri
 
             {summaryRows.length > 0 && (
                 <div
-                    className="grid grid-cols-1 gap-3 border-t pt-5 sm:grid-cols-3"
+                    className="mt-auto grid grid-cols-1 gap-3 border-t pt-5 sm:grid-cols-3"
                     aria-label="주요 면적별 예상 가격 요약"
                 >
                     {summaryRows.map((row) => {
                         const cardContent = (
                             <>
-                                <div className="flex w-full flex-wrap items-center justify-between gap-2">
+                                <div className="flex min-h-6 w-full items-center justify-between gap-1.5">
                                     <span
                                         className={
                                             row.isSelected
-                                                ? "font-num text-sm font-bold text-accent-foreground tabular-nums"
-                                                : "font-num text-sm font-bold text-foreground tabular-nums"
+                                                ? "font-num text-sm font-bold whitespace-nowrap text-accent-foreground tabular-nums"
+                                                : "font-num text-sm font-bold whitespace-nowrap text-foreground tabular-nums"
                                         }
                                     >
                                         {formatArea(row.area)}
                                     </span>
                                     {row.isSelected && (
-                                        <span className="rounded-full border border-primary/40 bg-card px-2 py-0.5 text-[11px] font-bold text-accent-foreground">
-                                            현재 선택
+                                        <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full border border-primary/40 bg-card px-1.5 py-0.5 text-[11px] leading-4 font-bold whitespace-nowrap text-accent-foreground xl:px-2">
+                                            <Check
+                                                className="size-3 shrink-0 sm:hidden xl:block"
+                                                aria-hidden="true"
+                                            />
+                                            <span>현재</span>
+                                            <span className="sm:hidden xl:inline"> 선택</span>
                                         </span>
                                     )}
                                 </div>
@@ -491,8 +497,8 @@ export function AreaPriceChart({ data, onAreaSelect, disabled = false }: AreaPri
                                     onClick={() => onAreaSelect(row.area)}
                                     className={
                                         row.isSelected
-                                            ? "flex min-h-11 w-full cursor-pointer flex-col gap-2 rounded-md border-2 border-primary bg-accent px-4 py-3.5 text-left transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60"
-                                            : "flex min-h-11 w-full cursor-pointer flex-col gap-2 rounded-md border bg-muted/40 px-4 py-3.5 text-left transition-colors hover:border-primary/60 hover:bg-muted/70 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+                                            ? "flex min-h-11 w-full cursor-pointer flex-col gap-2 rounded-md border-2 border-primary bg-accent px-3 py-3.5 text-left transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60 xl:px-4"
+                                            : "flex min-h-11 w-full cursor-pointer flex-col gap-2 rounded-md border-2 border-border bg-muted/40 px-3 py-3.5 text-left transition-colors hover:border-primary/60 hover:bg-muted/70 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60 xl:px-4"
                                     }
                                 >
                                     {cardContent}
@@ -505,8 +511,8 @@ export function AreaPriceChart({ data, onAreaSelect, disabled = false }: AreaPri
                                 key={row.area}
                                 className={
                                     row.isSelected
-                                        ? "flex flex-col gap-2 rounded-md border-2 border-primary bg-accent px-4 py-3.5"
-                                        : "flex flex-col gap-2 rounded-md border bg-muted/40 px-4 py-3.5"
+                                        ? "flex flex-col gap-2 rounded-md border-2 border-primary bg-accent px-3 py-3.5 xl:px-4"
+                                        : "flex flex-col gap-2 rounded-md border-2 border-border bg-muted/40 px-3 py-3.5 xl:px-4"
                                 }
                             >
                                 {cardContent}

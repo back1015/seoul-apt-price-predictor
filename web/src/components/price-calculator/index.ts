@@ -1,7 +1,11 @@
+export { AnimatedPrice } from "./animated-price";
+export type { AnimatedPriceProps } from "./animated-price";
+export { ApartmentIllustration } from "./apartment-illustration";
+export type { ApartmentIllustrationProps } from "./apartment-illustration";
 export { AreaPriceChart } from "./area-price-chart";
 export type { AreaPriceChartProps } from "./area-price-chart";
-export { formatPriceManwon } from "./format-price";
-export type { FormatPriceOptions } from "./format-price";
+export { formatPriceManwon, formatPriceParts } from "./format-price";
+export type { FormatPriceOptions, PricePart } from "./format-price";
 export { GuLocationMap } from "./gu-location-map";
 export type { GuLocationMapProps } from "./gu-location-map";
 export { PriceCalculatorView } from "./price-calculator-view";
@@ -17,6 +21,8 @@ export type {
     AreaCurveData,
     AreaCurvePoint,
     AreaCurveSeries,
+    ConditionItem,
+    ConditionItemKind,
     GuMapData,
     GuMapDistrict,
     InputBounds,

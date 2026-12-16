@@ -11,6 +11,7 @@ import { ThemeToggle } from "./theme-toggle";
 import type {
     AptInput,
     AreaCurveData,
+    ConditionItem,
     GuMapData,
     InputBounds,
     InputField,
@@ -59,6 +60,12 @@ export function PriceCalculatorView({
     onThemeToggle,
 }: PriceCalculatorViewProps) {
     const conditionSummary = `${value.gu} · ${formatArea(value.area)} · ${value.floor}층 · ${value.builtYear}년`;
+    const conditionItems: readonly ConditionItem[] = [
+        { kind: "gu", text: value.gu },
+        { kind: "area", text: formatArea(value.area) },
+        { kind: "floor", text: `${value.floor}층` },
+        { kind: "builtYear", text: `${value.builtYear}년` },
+    ];
 
     return (
         <div className="mx-auto flex w-full max-w-[1120px] flex-1 flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8">
@@ -129,9 +136,9 @@ export function PriceCalculatorView({
 
             <section
                 aria-label="시세 계산"
-                className="grid grid-cols-1 items-start gap-7 lg:grid-cols-[390px_minmax(0,1fr)]"
+                className="grid grid-cols-1 gap-7 lg:grid-cols-[390px_minmax(0,1fr)] lg:items-stretch"
             >
-                <div className="min-w-0">
+                <div className="flex min-w-0 flex-col">
                     <PriceInputForm
                         guOptions={guOptions}
                         guMap={guMap}
@@ -150,6 +157,8 @@ export function PriceCalculatorView({
                         isDemo={isDemo}
                         emptyMessage={emptyMessage}
                         conditionSummary={conditionSummary}
+                        conditionItems={conditionItems}
+                        floor={value.floor}
                     />
                     {areaCurve && (
                         <AreaPriceChart
