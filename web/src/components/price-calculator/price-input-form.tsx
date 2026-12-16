@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Calculator } from "lucide-react";
+import { Calculator, ChevronDownIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { formatArea } from "@/lib/format-area";
@@ -16,6 +16,7 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 
+import { formatFloorLabel } from "./format-floor";
 import { GuLocationMap } from "./gu-location-map";
 import type { AptInput, GuMapData, InputBounds, InputField, NumericInputField } from "./types";
 
@@ -34,8 +35,20 @@ export interface PriceInputFormProps {
 interface FieldErrors {
     gu?: string;
     area?: string;
-    floor?: string;
     builtYear?: string;
+}
+
+function buildFloorOptions(min: number, max: number): number[] {
+    const start = Math.ceil(min);
+    const end = Math.floor(max);
+    const options: number[] = [];
+    for (let floor = start; floor <= end; floor += 1) {
+        if (floor === 0) {
+            continue;
+        }
+        options.push(floor);
+    }
+    return options;
 }
 
 function parseNumber(text: string): number | null {
@@ -50,7 +63,7 @@ function parseNumber(text: string): number | null {
 function validateFields(
     gu: string,
     areaText: string,
-    floorText: string,
+    floor: number,
     builtYearText: string,
     guOptions: readonly string[],
     bounds: InputBounds,
@@ -70,15 +83,6 @@ function validateFields(
         errors.area = `${formatArea(bounds.area.min)} ~ ${formatArea(bounds.area.max)} 사이로 입력해 주세요.`;
     }
 
-    const floor = parseNumber(floorText);
-    if (floor === null) {
-        errors.floor = "층수를 입력해 주세요.";
-    } else if (Number.isNaN(floor) || !Number.isInteger(floor)) {
-        errors.floor = "층수는 정수로 입력해 주세요.";
-    } else if (floor < bounds.floor.min || floor > bounds.floor.max) {
-        errors.floor = `${bounds.floor.min}층 ~ ${bounds.floor.max}층 사이로 입력해 주세요.`;
-    }
-
     const builtYear = parseNumber(builtYearText);
     if (builtYear === null) {
         errors.builtYear = "준공연도를 입력해 주세요.";
@@ -89,7 +93,7 @@ function validateFields(
     }
 
     const hasError = Object.keys(errors).length > 0;
-    if (hasError || area === null || floor === null || builtYear === null) {
+    if (hasError || area === null || builtYear === null) {
         return { errors, parsed: null };
     }
 
@@ -116,21 +120,13 @@ export function PriceInputForm({
     disabled = false,
 }: PriceInputFormProps) {
     const [areaText, setAreaText] = React.useState(() => String(value.area));
-    const [floorText, setFloorText] = React.useState(() => String(value.floor));
     const [builtYearText, setBuiltYearText] = React.useState(() => String(value.builtYear));
     const [prevValue, setPrevValue] = React.useState(value);
 
-    if (
-        prevValue.area !== value.area ||
-        prevValue.floor !== value.floor ||
-        prevValue.builtYear !== value.builtYear
-    ) {
+    if (prevValue.area !== value.area || prevValue.builtYear !== value.builtYear) {
         setPrevValue(value);
         if (prevValue.area !== value.area && parseNumber(areaText) !== value.area) {
             setAreaText(String(value.area));
-        }
-        if (prevValue.floor !== value.floor && parseNumber(floorText) !== value.floor) {
-            setFloorText(String(value.floor));
         }
         if (
             prevValue.builtYear !== value.builtYear &&
@@ -143,13 +139,18 @@ export function PriceInputForm({
     const { errors, parsed } = validateFields(
         value.gu,
         areaText,
-        floorText,
+        value.floor,
         builtYearText,
         guOptions,
         bounds,
     );
     const isValid = parsed !== null;
     const area = parseNumber(areaText);
+
+    const floorOptions = React.useMemo(
+        () => buildFloorOptions(bounds.floor.min, bounds.floor.max),
+        [bounds.floor.min, bounds.floor.max],
+    );
 
     const validPresets = React.useMemo(() => {
         if (!areaPresets) {
@@ -179,19 +180,8 @@ export function PriceInputForm({
         }
     }
 
-    function handleFloorChange(nextText: string) {
-        setFloorText(nextText);
-        const nextFloor = parseNumber(nextText);
-        if (
-            nextFloor !== null &&
-            Number.isInteger(nextFloor) &&
-            nextFloor >= bounds.floor.min &&
-            nextFloor <= bounds.floor.max
-        ) {
-            onChange({ ...value, floor: nextFloor }, "floor");
-        } else {
-            onInvalidInput?.("floor");
-        }
+    function handleFloorChange(nextFloor: number) {
+        onChange({ ...value, floor: nextFloor }, "floor");
     }
 
     function handleBuiltYearChange(nextText: string) {
@@ -217,9 +207,6 @@ export function PriceInputForm({
         if (!parsed) {
             if (errors.area) {
                 onInvalidInput?.("area");
-            }
-            if (errors.floor) {
-                onInvalidInput?.("floor");
             }
             if (errors.builtYear) {
                 onInvalidInput?.("builtYear");
@@ -360,37 +347,36 @@ export function PriceInputForm({
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         <div className="flex flex-col gap-2">
                             <Label htmlFor="apt-floor" className="text-sm font-semibold">
-                                층수 (층)
+                                층수
                             </Label>
-                            <Input
-                                id="apt-floor"
-                                type="number"
-                                inputMode="numeric"
-                                step={1}
-                                min={bounds.floor.min}
-                                max={bounds.floor.max}
-                                value={floorText}
-                                disabled={disabled}
-                                onChange={(e) => handleFloorChange(e.target.value)}
-                                className="h-12 min-h-12 rounded-md px-3.5 font-num text-base font-medium shadow-none tabular-nums"
-                                aria-invalid={Boolean(errors.floor)}
-                                aria-describedby={
-                                    errors.floor ? "apt-floor-error" : "apt-floor-help"
-                                }
-                            />
-                            {errors.floor ? (
-                                <p
-                                    id="apt-floor-error"
-                                    role="alert"
-                                    className="text-xs text-destructive"
+                            <div className="relative">
+                                <select
+                                    id="apt-floor"
+                                    value={String(value.floor)}
+                                    disabled={disabled}
+                                    onChange={(e) => handleFloorChange(Number(e.target.value))}
+                                    aria-describedby="apt-floor-help"
+                                    className="peer block h-12 min-h-12 w-full appearance-none rounded-md border border-input bg-transparent py-2 pr-9 pl-3.5 font-num text-base font-medium whitespace-nowrap shadow-none tabular-nums transition-[color,box-shadow] outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-input/30 dark:hover:bg-input/50"
                                 >
-                                    {errors.floor}
-                                </p>
-                            ) : (
-                                <p id="apt-floor-help" className="text-xs text-muted-foreground">
-                                    범위: {bounds.floor.min}층 ~ {bounds.floor.max}층 (지하 음수)
-                                </p>
-                            )}
+                                    {floorOptions.map((floor) => (
+                                        <option
+                                            key={floor}
+                                            value={floor}
+                                            className="bg-popover text-popover-foreground"
+                                        >
+                                            {formatFloorLabel(floor)}
+                                        </option>
+                                    ))}
+                                </select>
+                                <ChevronDownIcon
+                                    aria-hidden="true"
+                                    className="pointer-events-none absolute top-1/2 right-[15px] size-4 -translate-y-1/2 text-muted-foreground opacity-50 peer-disabled:opacity-25"
+                                />
+                            </div>
+                            <p id="apt-floor-help" className="text-xs text-muted-foreground">
+                                범위: {formatFloorLabel(bounds.floor.min)} ~{" "}
+                                {formatFloorLabel(bounds.floor.max)}
+                            </p>
                         </div>
 
                         <div className="flex flex-col gap-2">

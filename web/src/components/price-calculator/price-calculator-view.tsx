@@ -5,6 +5,7 @@ import { formatArea } from "@/lib/format-area";
 import { Separator } from "@/components/ui/separator";
 
 import { AreaPriceChart } from "./area-price-chart";
+import { formatFloorLabel } from "./format-floor";
 import { PriceInputForm } from "./price-input-form";
 import { PriceResultCards } from "./price-result-cards";
 import { ThemeToggle } from "./theme-toggle";
@@ -62,7 +63,7 @@ export function PriceCalculatorView({
     const conditionItems: readonly ConditionItem[] = [
         { kind: "gu", text: value.gu },
         { kind: "area", text: formatArea(value.area) },
-        { kind: "floor", text: `${value.floor}층` },
+        { kind: "floor", text: formatFloorLabel(value.floor) },
         { kind: "builtYear", text: `${value.builtYear}년` },
     ];
 
