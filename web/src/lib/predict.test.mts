@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import data from "../../public/model.json" with { type: "json" };
+import { getLitFloorRow } from "./apartment-floor.ts";
 import { buildAreaCurve } from "./area-curve.ts";
 import { formatArea } from "./format-area.ts";
 import { parseModel } from "./model.ts";
@@ -107,5 +108,26 @@ test("유효하지 않은 면적은 표시하지 않는다", () => {
     for (const area of [0, -1, NaN, Infinity, -Infinity]) {
         assert.equal(formatArea(area), "");
         assert.equal(formatArea(area, "pyeong"), "");
+    }
+});
+
+test("층수에 맞는 아파트 창문 줄 번호를 계산한다", () => {
+    for (const bad of [undefined, Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY]) {
+        assert.equal(getLitFloorRow(bad), null);
+    }
+    for (const [floor, row] of [
+        [-2, 1],
+        [0, 1],
+        [1, 1],
+        [5, 5],
+        [10, 10],
+        [11, 11],
+        [20, 11],
+        [21, 12],
+        [35, 12],
+        [36, 13],
+        [68, 13],
+    ]) {
+        assert.equal(getLitFloorRow(floor), row);
     }
 });

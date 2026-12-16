@@ -59,3 +59,10 @@ export interface GuMapData {
 }
 
 export type Theme = "light" | "dark";
+
+export type ConditionItemKind = "gu" | "area" | "floor" | "builtYear";
+
+export interface ConditionItem {
+    kind: ConditionItemKind;
+    text: string;
+}

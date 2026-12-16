@@ -230,15 +230,15 @@ export function PriceInputForm({
     }
 
     return (
-        <Card className="rounded-2xl shadow-sm">
+        <Card className="h-full rounded-2xl shadow-sm">
             <CardHeader>
                 <CardTitle className="text-lg font-bold tracking-tight">아파트 조건 입력</CardTitle>
                 <CardDescription className="text-sm">
                     자치구, 전용면적, 층수, 준공연도를 선택해 주세요.
                 </CardDescription>
             </CardHeader>
-            <CardContent>
-                <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
+            <CardContent className="flex flex-1 flex-col">
+                <form onSubmit={handleSubmit} noValidate className="flex flex-1 flex-col gap-5">
                     <div className="flex flex-col gap-2">
                         <Label htmlFor="apt-gu" className="text-sm font-semibold">
                             자치구
@@ -437,7 +437,7 @@ export function PriceInputForm({
                     {onSubmit && (
                         <Button
                             type="submit"
-                            className="mt-1 min-h-[52px] w-full cursor-pointer rounded-md text-base font-bold"
+                            className="mt-auto min-h-[52px] w-full cursor-pointer rounded-md text-base font-bold"
                             disabled={disabled || !isValid}
                         >
                             <Calculator className="size-4" aria-hidden="true" />
