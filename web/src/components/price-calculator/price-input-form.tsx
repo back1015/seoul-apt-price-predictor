@@ -312,8 +312,8 @@ export function PriceInputForm({
                                             onClick={() => handleAreaChange(String(preset))}
                                             className={
                                                 isActive
-                                                    ? "min-h-11 rounded-[10px] border-primary bg-accent font-num text-sm font-semibold text-primary tabular-nums hover:bg-accent hover:text-primary"
-                                                    : "min-h-11 rounded-[10px] font-num text-sm font-semibold tabular-nums hover:border-primary hover:text-primary"
+                                                    ? "min-h-11 rounded-[10px] border-primary bg-accent font-num text-sm font-semibold text-accent-foreground tabular-nums hover:bg-accent hover:text-accent-foreground dark:border-2 dark:border-primary dark:bg-accent dark:hover:bg-accent"
+                                                    : "min-h-11 rounded-[10px] font-num text-sm font-semibold tabular-nums hover:border-primary hover:text-primary dark:hover:border-primary dark:hover:text-primary"
                                             }
                                         >
                                             {preset}㎡

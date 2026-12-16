@@ -6,7 +6,7 @@
         "dev": "next dev",
         "build": "next build",
         "start": "next start",
-        "test": "node --test src/lib/predict.test.mts src/lib/gu-map.test.mts",
+        "test": "node --test src/lib/predict.test.mts src/lib/gu-map.test.mts src/lib/theme.test.mts",
         "lint": "eslint",
         "format": "prettier --write .",
         "format:check": "prettier --check ."

@@ -26,8 +26,8 @@ export function GuLocationMap({ data, selectedGu }: GuLocationMapProps) {
                             <path
                                 key={district.name}
                                 d={district.path}
-                                fill="#e5e9f0"
-                                stroke="#ffffff"
+                                fill="var(--map-land)"
+                                stroke="var(--map-stroke)"
                                 strokeWidth={1.3}
                                 strokeLinejoin="round"
                             />
@@ -37,7 +37,7 @@ export function GuLocationMap({ data, selectedGu }: GuLocationMapProps) {
                         <path
                             d={data.riverPath}
                             fill="none"
-                            stroke="#bfdbfe"
+                            stroke="var(--map-river)"
                             strokeWidth={7}
                             strokeLinecap="round"
                             strokeLinejoin="round"
@@ -47,7 +47,7 @@ export function GuLocationMap({ data, selectedGu }: GuLocationMapProps) {
                     <path
                         d={selectedDistrict.path}
                         fill="var(--primary)"
-                        stroke="var(--hero)"
+                        stroke="var(--map-selected-stroke)"
                         strokeWidth={2.4}
                         strokeLinejoin="round"
                     />

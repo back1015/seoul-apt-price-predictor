@@ -25,8 +25,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     return (
         <html
             lang="ko"
+            suppressHydrationWarning
             className={`${notoSansKr.variable} ${plusJakartaSans.variable} h-full antialiased`}
         >
+            <head>
+                {/* eslint-disable-next-line @next/next/no-sync-scripts -- 첫 화면을 그리기 전에 테마를 정해 번쩍임을 막음 */}
+                <script src="/theme-init.js"></script>
+            </head>
             <body className="min-h-full flex flex-col">{children}</body>
         </html>
     );
