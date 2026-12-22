@@ -11,7 +11,15 @@ import numpy as np
 import pandas as pd
 from sklearn.preprocessing import StandardScaler
 
-from config import CATEGORY_COLS, NUMERIC_COLS, RAW_CSV, SEOUL_LAWD_CODES, TARGET_COL, VALID_MONTHS
+from config import (
+    CATEGORY_COLS,
+    MIN_DONG_TRADES,
+    NUMERIC_COLS,
+    RAW_CSV,
+    SEOUL_LAWD_CODES,
+    TARGET_COL,
+    VALID_MONTHS,
+)
 
 
 @dataclass
@@ -67,11 +75,13 @@ def clean(raw: pd.DataFrame) -> pd.DataFrame:
 
 
 def add_features(df: pd.DataFrame) -> pd.DataFrame:
-    """date → year, month / 건물 나이 age = year - built_year 같은 파생 열 추가."""
+    """date → year, month / 건물 나이 age = year - built_year 같은 파생 열 추가. / gu_dong = gu + dong 파생 열 추가"""
     df = df.copy()
     df["year"] = df["date"].dt.year
     df["month"] = df["date"].dt.month
     df["age"] = (df["year"] - df["built_year"]).clip(lower=0)
+    df["gu_dong"] = df["gu"] + "_" + df["dong"]
+
     return df
 
 
@@ -95,11 +105,24 @@ def fit_transform(
 
     반환: X_train, y_train, X_valid, y_valid, spec
 
-    - 구는 원핫으로 바꾸고, valid 열은 train 열 순서에 맞춘다
+    - 거래가 적은 동은 "구_기타"로 묶어 원핫으로 바꾸고, valid 열은 train 열 순서에 맞춘다
     - 스케일러는 train에만 fit하고 숫자 열에만 적용한다 (누수 방지)
     - y는 log1p(price)
     - spec에는 웹이 같은 전처리를 하는 데 필요한 값을 담는다
     """
+
+    # 거래가 적은 동은 "구_기타"로 묶는다. 기준은 train에서만 센다 (누수 방지)
+    train, valid = train.copy(), valid.copy()
+    dong_count = train.groupby("gu_dong").size()
+    big_dongs = dong_count[dong_count >= MIN_DONG_TRADES].index
+
+    for part in (train, valid):
+        part["dong_group"] = part["gu_dong"].where(
+            part["gu_dong"].isin(big_dongs), part["gu"] + "_기타"
+        )
+    unseen = set(valid["dong_group"]) - set(train["dong_group"])
+    assert not unseen, f"train에 없는 동 묶음이 있어요: {unseen}"
+
     feature_cols = NUMERIC_COLS + CATEGORY_COLS
     X_train = pd.get_dummies(train[feature_cols], columns=CATEGORY_COLS, dtype=float)
     X_valid = pd.get_dummies(valid[feature_cols], columns=CATEGORY_COLS, dtype=float).reindex(
