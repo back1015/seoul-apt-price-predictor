@@ -7,7 +7,7 @@ DATA_DIR = ML_DIR / "data"  # 원본 CSV (git 제외)
 RAW_CSV = DATA_DIR / "apt_trades.csv"  # collect.py 결과
 MODEL_JSON = ML_DIR.parent / "web" / "public" / "model.json"  # 웹이 읽는 파일
 
-SCHEMA_VERSION = 1  # model.json 규격 버전. 규격이 바뀌면 올린다.
+SCHEMA_VERSION = 2  # model.json 규격 버전. 규격이 바뀌면 올린다.
 
 API_URL = "https://apis.data.go.kr/1613000/RTMSDataSvcAptTrade/getRTMSDataSvcAptTrade"
 

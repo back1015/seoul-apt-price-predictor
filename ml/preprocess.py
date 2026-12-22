@@ -31,6 +31,7 @@ class FeatureSpec:
     scaler_mean: list[float] = field(default_factory=list)
     scaler_scale: list[float] = field(default_factory=list)
     gu_list: list[str] = field(default_factory=list)  # 드롭다운용
+    dong_groups: dict[str, dict[str, str]] = field(default_factory=dict)  # {구: {동: 묶음 이름}}
     reference_ym: str = ""  # 웹 폼의 "거래 시점"으로 고정할 달 (YYYY-MM)
 
 
@@ -123,6 +124,12 @@ def fit_transform(
     unseen = set(valid["dong_group"]) - set(train["dong_group"])
     assert not unseen, f"train에 없는 동 묶음이 있어요: {unseen}"
 
+    # 웹 드롭다운용: 구 → 동 → 묶음 이름. valid에만 있는 동도 고를 수 있게 둘 다 모은다
+    both = pd.concat([train, valid])
+    dong_groups = {
+        str(gu): dict(zip(part["dong"], part["dong_group"])) for gu, part in both.groupby("gu")
+    }
+
     feature_cols = NUMERIC_COLS + CATEGORY_COLS
     X_train = pd.get_dummies(train[feature_cols], columns=CATEGORY_COLS, dtype=float)
     X_valid = pd.get_dummies(valid[feature_cols], columns=CATEGORY_COLS, dtype=float).reindex(
@@ -143,6 +150,7 @@ def fit_transform(
         scaler_mean=scaler.mean_.tolist(),  # type: ignore
         scaler_scale=scaler.scale_.tolist(),  # type: ignore
         gu_list=sorted(train["gu"].unique()),
+        dong_groups=dong_groups,
         reference_ym=valid["date"].max().strftime("%Y-%m"),
     )
 

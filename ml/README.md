@@ -20,7 +20,7 @@ python train.py     # 2~6단계: 전처리 → 학습·평가 → ../web/public/
 python verify.py    # 6단계: model.json만으로 순전파 → 기대값과 비교
 ```
 
-⚠️ 지금은 `train.py`를 실행하지 마세요. 전처리에 동을 넣어서 입력 열이 바뀌었는데 `model.json` 규격과 웹은 아직 구만 알아서, 실행하면 웹 빌드가 실패해요.
+⚠️ 지금은 `train.py`를 실행하지 마세요. `model.json` 규격은 동을 담은 버전 2로 바뀌었는데 웹은 아직 버전 1만 읽어서, 실행하면 웹 빌드가 실패해요. 저장된 `model.json`은 아직 버전 1이라 `verify.py`도 지금은 실패합니다.
 
 ## 작업 TODO
 
@@ -88,9 +88,10 @@ python verify.py    # 6단계: model.json만으로 순전파 → 기대값과 �
 - [x] `verify.py` — `model.json`만 읽어 NumPy 순전파 → 테스트 5개 모두 학습 때 예측과 일치 (선형회귀)
 
 **7. 동 피처를 웹까지 연결**
-- [ ] `model.json` 규격에 동 목록 추가 (`schema_version` 올리기)
-- [ ] `train.py`·`verify.py`를 새 규격에 맞추기
-- [ ] 웹 동 선택
+- [x] `model.json` 규격에 동 표 추가 (`schema_version` 2) — `preprocess.dong_groups`는 구 → 동 → 묶음 이름 (예: `종로구` → `옥인동` → `종로구_기타`). 25개 구, 334개 동
+- [x] `train.py`·`verify.py`를 새 규격에 맞추기 — 테스트 입력에 `dong` 추가. 임시 파일로 확인: 테스트 5개 모두 일치
+- [ ] 웹 동 선택 — 동 이름을 모두 보여 주고, 거래가 적은 동은 `구_기타`로 계산한 뒤 화면에 안내
+- [ ] 새 `web/public/model.json` 만들기 (웹이 버전 2를 읽게 된 뒤)
 
 ## 파일과 역할
 
