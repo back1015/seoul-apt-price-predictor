@@ -1,4 +1,4 @@
-import { Calculator, Calendar, Layers, MapPin, Maximize2 } from "lucide-react";
+import { Calculator, Calendar, Info, Layers, MapPin, Maximize2 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 
@@ -20,6 +20,7 @@ export interface PriceResultCardsProps {
     isDemo?: boolean;
     emptyMessage?: string;
     conditionItems?: readonly ConditionItem[];
+    dongGrouped?: boolean;
     floor?: number;
     guMap?: GuMapData;
     selectedGu?: string;
@@ -43,6 +44,7 @@ export function PriceResultCards({
     isDemo = false,
     emptyMessage = "조건을 입력하면 예상 거래가가 표시됩니다.",
     conditionItems,
+    dongGrouped = false,
     floor,
     guMap,
     selectedGu,
@@ -161,13 +163,13 @@ export function PriceResultCards({
 
                     <div className="col-span-2 flex min-w-0 flex-col sm:col-span-1 sm:col-start-1 sm:row-start-2 sm:self-end sm:pb-7">
                         {conditionItems && conditionItems.length > 0 && (
-                            <ul className="mb-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-medium text-hero-foreground sm:grid sm:w-fit sm:grid-cols-[auto_auto] sm:gap-x-3 sm:gap-y-1 xl:gap-x-4">
+                            <ul className="mb-1.5 flex max-w-full min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-sm font-medium text-hero-foreground xl:grid xl:w-fit xl:grid-cols-[auto_auto] xl:gap-x-4">
                                 {conditionItems.map((item) => {
                                     const Icon = CONDITION_ICONS[item.kind];
                                     return (
                                         <li
                                             key={item.kind}
-                                            className="inline-flex items-center gap-1 whitespace-nowrap"
+                                            className="inline-flex min-w-0 items-center gap-1 break-keep"
                                         >
                                             <Icon
                                                 className="size-3.5 shrink-0 text-hero-muted"
@@ -188,6 +190,13 @@ export function PriceResultCards({
                                 </span>
                             )}
                         </div>
+
+                        {dongGrouped && (
+                            <p className="mt-1.5 flex items-start gap-1 text-xs leading-snug break-keep text-hero-muted">
+                                <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+                                <span>거래가 적어 같은 구의 다른 동들과 함께 계산했어요.</span>
+                            </p>
+                        )}
 
                         {heroItem.description && (
                             <p className="mt-1 text-xs text-hero-muted sm:text-sm">

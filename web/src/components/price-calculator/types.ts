@@ -1,5 +1,6 @@
 export interface AptInput {
     gu: string;
+    dong: string;
     area: number;
     floor: number;
     builtYear: number;
@@ -7,7 +8,12 @@ export interface AptInput {
 
 export type NumericInputField = "area" | "builtYear";
 
-export type InputField = "gu" | "floor" | NumericInputField;
+export type InputField = "gu" | "dong" | "floor" | NumericInputField;
+
+export interface DongOption {
+    name: string;
+    grouped: boolean;
+}
 
 export interface NumericRange {
     min: number;

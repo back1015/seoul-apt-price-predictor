@@ -13,6 +13,7 @@ import type {
     AptInput,
     AreaCurveData,
     ConditionItem,
+    DongOption,
     GuMapData,
     InputBounds,
     InputField,
@@ -23,6 +24,7 @@ import type {
 
 export interface PriceCalculatorViewProps {
     guOptions: readonly string[];
+    dongOptions: readonly DongOption[];
     guMap?: GuMapData;
     bounds: InputBounds;
     value: AptInput;
@@ -44,6 +46,7 @@ const UPCOMING_TABS = ["예산 우선", "조건 우선"] as const;
 
 export function PriceCalculatorView({
     guOptions,
+    dongOptions,
     guMap,
     bounds,
     value,
@@ -60,8 +63,10 @@ export function PriceCalculatorView({
     theme,
     onThemeToggle,
 }: PriceCalculatorViewProps) {
+    const selectedDong = dongOptions.find((option) => option.name === value.dong);
+    const dongGrouped = Boolean(selectedDong?.grouped);
     const conditionItems: readonly ConditionItem[] = [
-        { kind: "gu", text: value.gu },
+        { kind: "gu", text: value.dong ? `${value.gu} ${value.dong}` : value.gu },
         { kind: "area", text: formatArea(value.area) },
         { kind: "floor", text: formatFloorLabel(value.floor) },
         { kind: "builtYear", text: `${value.builtYear}년` },
@@ -141,6 +146,7 @@ export function PriceCalculatorView({
                 <div className="flex min-w-0 flex-col">
                     <PriceInputForm
                         guOptions={guOptions}
+                        dongOptions={dongOptions}
                         guMap={guMap}
                         bounds={bounds}
                         value={value}
@@ -157,6 +163,7 @@ export function PriceCalculatorView({
                         isDemo={isDemo}
                         emptyMessage={emptyMessage}
                         conditionItems={conditionItems}
+                        dongGrouped={dongGrouped}
                         floor={value.floor}
                         guMap={guMap}
                         selectedGu={value.gu}
