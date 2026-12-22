@@ -3,6 +3,7 @@ const numeric = ["area", "floor", "age", "year", "month"];
 export interface Preprocess {
     features: string[];
     gu_list: string[];
+    dong_groups: Record<string, Record<string, string>>;
     reference_ym: string;
     scaler: { cols: string[]; mean: number[]; scale: number[] };
 }
@@ -34,7 +35,7 @@ function sameNames(value: unknown, expected: string[]): value is string[] {
 }
 
 export function parseModel(data: unknown): Model {
-    if (!record(data) || data.schema_version !== 1) throw new Error("지원하지 않는 schema_version");
+    if (!record(data) || data.schema_version !== 2) throw new Error("지원하지 않는 schema_version");
     const p = data.preprocess;
     if (
         !record(p) ||
@@ -52,8 +53,23 @@ export function parseModel(data: unknown): Model {
     ) {
         throw new Error("잘못된 자치구 목록");
     }
-    if (!sameNames(p.features, [...numeric, ...gu.map((g) => "gu_" + g)]))
-        throw new Error("잘못된 피처 목록");
+    const groups = p.dong_groups;
+    if (!record(groups) || !sameNames(Object.keys(groups), gu)) {
+        throw new Error("잘못된 dong_groups 자치구 목록");
+    }
+    const groupFeatures = new Set<string>();
+    for (const district of gu) {
+        const dongs = groups[district];
+        if (!record(dongs) || !Object.keys(dongs).length) throw new Error("빈 dong_groups");
+        for (const [dong, group] of Object.entries(dongs)) {
+            if (!dong.trim() || (group !== district + "_" + dong && group !== district + "_기타")) {
+                throw new Error("잘못된 dong_groups 묶음");
+            }
+            groupFeatures.add("dong_group_" + group);
+        }
+    }
+    const dongGroups = groups as Preprocess["dong_groups"];
+    if (!sameNames(p.features, [...numeric, ...groupFeatures])) throw new Error("잘못된 피처 목록");
     const s = p.scaler;
     if (
         !record(s) ||
@@ -91,7 +107,10 @@ export function parseModel(data: unknown): Model {
             (t) =>
                 record(t) &&
                 record(t.input) &&
-                gu.includes(t.input.gu) &&
+                typeof t.input.gu === "string" &&
+                Object.hasOwn(dongGroups, t.input.gu) &&
+                typeof t.input.dong === "string" &&
+                Object.hasOwn(dongGroups[t.input.gu], t.input.dong) &&
                 [t.input.area, t.input.floor, t.input.built_year].every(Number.isFinite) &&
                 record(t.expected) &&
                 Number.isFinite(t.expected.linear),
@@ -103,6 +122,7 @@ export function parseModel(data: unknown): Model {
         preprocess: {
             features: p.features,
             gu_list: gu,
+            dong_groups: dongGroups,
             reference_ym: p.reference_ym,
             scaler: { cols: s.cols, mean: s.mean, scale: s.scale },
         },

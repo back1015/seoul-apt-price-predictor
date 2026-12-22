@@ -12,6 +12,7 @@ ml/data/
 # Python
 __pycache__/
 .ipynb_checkpoints/
+*.ipynb
 .venv/
 
 # Web

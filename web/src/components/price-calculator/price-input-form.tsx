@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Calculator, ChevronDownIcon } from "lucide-react";
+import { Calculator, Info } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { formatArea } from "@/lib/format-area";
@@ -18,10 +18,19 @@ import {
 
 import { formatFloorLabel } from "./format-floor";
 import { GuLocationMap } from "./gu-location-map";
-import type { AptInput, GuMapData, InputBounds, InputField, NumericInputField } from "./types";
+import { NativeSelect } from "./native-select";
+import type {
+    AptInput,
+    DongOption,
+    GuMapData,
+    InputBounds,
+    InputField,
+    NumericInputField,
+} from "./types";
 
 export interface PriceInputFormProps {
     guOptions: readonly string[];
+    dongOptions: readonly DongOption[];
     guMap?: GuMapData;
     bounds: InputBounds;
     value: AptInput;
@@ -34,6 +43,7 @@ export interface PriceInputFormProps {
 
 interface FieldErrors {
     gu?: string;
+    dong?: string;
     area?: string;
     builtYear?: string;
 }
@@ -62,16 +72,22 @@ function parseNumber(text: string): number | null {
 
 function validateFields(
     gu: string,
+    dong: string,
     areaText: string,
     floor: number,
     builtYearText: string,
     guOptions: readonly string[],
+    dongOptions: readonly DongOption[],
     bounds: InputBounds,
 ): { errors: FieldErrors; parsed: AptInput | null } {
     const errors: FieldErrors = {};
 
     if (!gu.trim() || !guOptions.includes(gu)) {
         errors.gu = "자치구를 선택해 주세요.";
+    }
+
+    if (!dong.trim() || !dongOptions.some((option) => option.name === dong)) {
+        errors.dong = "동을 선택해 주세요.";
     }
 
     const area = parseNumber(areaText);
@@ -101,6 +117,7 @@ function validateFields(
         errors,
         parsed: {
             gu,
+            dong,
             area,
             floor,
             builtYear,
@@ -110,6 +127,7 @@ function validateFields(
 
 export function PriceInputForm({
     guOptions,
+    dongOptions,
     guMap,
     bounds,
     value,
@@ -121,10 +139,19 @@ export function PriceInputForm({
 }: PriceInputFormProps) {
     const [areaText, setAreaText] = React.useState(() => String(value.area));
     const [builtYearText, setBuiltYearText] = React.useState(() => String(value.builtYear));
+    const [showDongError, setShowDongError] = React.useState(false);
     const [prevValue, setPrevValue] = React.useState(value);
 
-    if (prevValue.area !== value.area || prevValue.builtYear !== value.builtYear) {
+    if (
+        prevValue.gu !== value.gu ||
+        prevValue.dong !== value.dong ||
+        prevValue.area !== value.area ||
+        prevValue.builtYear !== value.builtYear
+    ) {
         setPrevValue(value);
+        if (prevValue.gu !== value.gu || prevValue.dong !== value.dong) {
+            setShowDongError(false);
+        }
         if (prevValue.area !== value.area && parseNumber(areaText) !== value.area) {
             setAreaText(String(value.area));
         }
@@ -138,13 +165,20 @@ export function PriceInputForm({
 
     const { errors, parsed } = validateFields(
         value.gu,
+        value.dong,
         areaText,
         value.floor,
         builtYearText,
         guOptions,
+        dongOptions,
         bounds,
     );
     const isValid = parsed !== null;
+    const canSubmit =
+        isValid || (!errors.gu && Boolean(errors.dong) && !errors.area && !errors.builtYear);
+    const visibleDongError = showDongError ? errors.dong : undefined;
+    const selectedDong = dongOptions.find((option) => option.name === value.dong);
+    const isGroupedDong = Boolean(selectedDong?.grouped);
     const area = parseNumber(areaText);
 
     const floorOptions = React.useMemo(
@@ -162,7 +196,13 @@ export function PriceInputForm({
     }, [areaPresets, bounds.area.min, bounds.area.max]);
 
     function handleGuChange(nextGu: string) {
-        onChange({ ...value, gu: nextGu }, "gu");
+        setShowDongError(false);
+        onChange({ ...value, gu: nextGu, dong: "" }, "gu");
+    }
+
+    function handleDongChange(nextDong: string) {
+        setShowDongError(false);
+        onChange({ ...value, dong: nextDong }, "dong");
     }
 
     function handleAreaChange(nextText: string) {
@@ -204,6 +244,9 @@ export function PriceInputForm({
         if (disabled) {
             return;
         }
+        if (errors.dong) {
+            setShowDongError(true);
+        }
         if (!parsed) {
             if (errors.area) {
                 onInvalidInput?.("area");
@@ -213,6 +256,7 @@ export function PriceInputForm({
             }
             return;
         }
+        setShowDongError(false);
         onSubmit?.(parsed);
     }
 
@@ -220,49 +264,122 @@ export function PriceInputForm({
         <Card className="h-full rounded-lg shadow-none">
             <CardHeader>
                 <CardTitle className="text-lg font-bold tracking-tight">아파트 조건 입력</CardTitle>
-                <CardDescription className="text-sm">
-                    자치구, 전용면적, 층수, 준공연도를 선택해 주세요.
+                <CardDescription className="text-sm break-keep">
+                    자치구, 동, 전용면적, 층수, 준공연도를 선택해 주세요.
                 </CardDescription>
             </CardHeader>
             <CardContent className="flex flex-1 flex-col">
                 <form onSubmit={handleSubmit} noValidate className="flex flex-1 flex-col gap-5">
                     <div className="flex flex-col gap-2">
-                        <Label htmlFor="apt-gu" className="text-sm font-semibold">
-                            자치구
-                        </Label>
-                        <Select value={value.gu} onValueChange={handleGuChange} disabled={disabled}>
-                            <SelectTrigger
-                                id="apt-gu"
-                                className="h-12 min-h-12 w-full rounded-md px-3.5 text-base font-medium shadow-none"
-                                aria-invalid={Boolean(errors.gu)}
-                                aria-describedby={errors.gu ? "apt-gu-error" : "apt-gu-help"}
-                            >
-                                <SelectValue placeholder="자치구를 선택하세요" />
-                            </SelectTrigger>
-                            <SelectContent
-                                position="popper"
-                                className="w-[var(--radix-select-trigger-width)]"
-                                style={{
-                                    maxHeight:
-                                        "min(320px, var(--radix-select-content-available-height))",
-                                }}
-                            >
-                                {guOptions.map((gu) => (
-                                    <SelectItem key={gu} value={gu} className="min-h-11">
-                                        {gu}
-                                    </SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
-                        {errors.gu ? (
-                            <p id="apt-gu-error" role="alert" className="text-xs text-destructive">
-                                {errors.gu}
-                            </p>
-                        ) : (
-                            <p id="apt-gu-help" className="text-xs text-muted-foreground">
-                                거래가 예측 대상 자치구를 선택해 주세요.
-                            </p>
-                        )}
+                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:items-start">
+                            <div className="flex flex-col gap-2">
+                                <Label htmlFor="apt-gu" className="text-sm font-semibold">
+                                    자치구
+                                </Label>
+                                <Select
+                                    value={value.gu}
+                                    onValueChange={handleGuChange}
+                                    disabled={disabled}
+                                >
+                                    <SelectTrigger
+                                        id="apt-gu"
+                                        className="h-12 min-h-12 w-full rounded-md px-3.5 text-base font-medium shadow-none"
+                                        aria-invalid={Boolean(errors.gu)}
+                                        aria-describedby={
+                                            errors.gu ? "apt-gu-error" : "apt-gu-help"
+                                        }
+                                    >
+                                        <SelectValue placeholder="자치구를 선택하세요" />
+                                    </SelectTrigger>
+                                    <SelectContent
+                                        position="popper"
+                                        className="w-[var(--radix-select-trigger-width)]"
+                                        style={{
+                                            maxHeight:
+                                                "min(320px, var(--radix-select-content-available-height))",
+                                        }}
+                                    >
+                                        {guOptions.map((gu) => (
+                                            <SelectItem key={gu} value={gu} className="min-h-11">
+                                                {gu}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                                {errors.gu ? (
+                                    <p
+                                        id="apt-gu-error"
+                                        role="alert"
+                                        className="text-xs text-destructive"
+                                    >
+                                        {errors.gu}
+                                    </p>
+                                ) : (
+                                    <p id="apt-gu-help" className="text-xs text-muted-foreground">
+                                        예측할 자치구를 선택해 주세요.
+                                    </p>
+                                )}
+                            </div>
+
+                            <div className="flex flex-col gap-2">
+                                <Label htmlFor="apt-dong" className="text-sm font-semibold">
+                                    동
+                                </Label>
+                                <NativeSelect
+                                    id="apt-dong"
+                                    value={value.dong}
+                                    disabled={disabled}
+                                    onChange={(e) => handleDongChange(e.target.value)}
+                                    aria-invalid={Boolean(visibleDongError)}
+                                    aria-describedby={
+                                        visibleDongError ? "apt-dong-error" : "apt-dong-help"
+                                    }
+                                    className={value.dong === "" ? "text-muted-foreground" : ""}
+                                >
+                                    {!value.dong && (
+                                        <option value="" disabled>
+                                            동을 선택해 주세요
+                                        </option>
+                                    )}
+                                    {dongOptions.map((option) => (
+                                        <option
+                                            key={option.name}
+                                            value={option.name}
+                                            className="bg-popover text-popover-foreground"
+                                        >
+                                            {option.name}
+                                        </option>
+                                    ))}
+                                </NativeSelect>
+                                {visibleDongError ? (
+                                    <p
+                                        id="apt-dong-error"
+                                        role="alert"
+                                        className="text-xs text-destructive"
+                                    >
+                                        {visibleDongError}
+                                    </p>
+                                ) : isGroupedDong ? (
+                                    <p
+                                        id="apt-dong-help"
+                                        className="flex items-start gap-1 text-xs leading-snug break-keep text-muted-foreground"
+                                    >
+                                        <Info
+                                            className="mt-0.5 size-3.5 shrink-0"
+                                            aria-hidden="true"
+                                        />
+                                        <span>거래가 적어 같은 구의 다른 동들과 함께 계산해요</span>
+                                    </p>
+                                ) : (
+                                    <p
+                                        id="apt-dong-help"
+                                        className="text-xs break-keep text-muted-foreground"
+                                    >
+                                        예측할 동을 선택해 주세요.
+                                    </p>
+                                )}
+                            </div>
+                        </div>
                         {guMap && <GuLocationMap data={guMap} selectedGu={value.gu} />}
                     </div>
 
@@ -349,30 +466,24 @@ export function PriceInputForm({
                             <Label htmlFor="apt-floor" className="text-sm font-semibold">
                                 층수
                             </Label>
-                            <div className="relative">
-                                <select
-                                    id="apt-floor"
-                                    value={String(value.floor)}
-                                    disabled={disabled}
-                                    onChange={(e) => handleFloorChange(Number(e.target.value))}
-                                    aria-describedby="apt-floor-help"
-                                    className="peer block h-12 min-h-12 w-full appearance-none rounded-md border border-input bg-transparent py-2 pr-9 pl-3.5 font-num text-base font-medium whitespace-nowrap shadow-none tabular-nums transition-[color,box-shadow] outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-input/30 dark:hover:bg-input/50"
-                                >
-                                    {floorOptions.map((floor) => (
-                                        <option
-                                            key={floor}
-                                            value={floor}
-                                            className="bg-popover text-popover-foreground"
-                                        >
-                                            {formatFloorLabel(floor)}
-                                        </option>
-                                    ))}
-                                </select>
-                                <ChevronDownIcon
-                                    aria-hidden="true"
-                                    className="pointer-events-none absolute top-1/2 right-[15px] size-4 -translate-y-1/2 text-muted-foreground opacity-50 peer-disabled:opacity-25"
-                                />
-                            </div>
+                            <NativeSelect
+                                id="apt-floor"
+                                value={String(value.floor)}
+                                disabled={disabled}
+                                onChange={(e) => handleFloorChange(Number(e.target.value))}
+                                aria-describedby="apt-floor-help"
+                                className="font-num tabular-nums"
+                            >
+                                {floorOptions.map((floor) => (
+                                    <option
+                                        key={floor}
+                                        value={floor}
+                                        className="bg-popover text-popover-foreground"
+                                    >
+                                        {formatFloorLabel(floor)}
+                                    </option>
+                                ))}
+                            </NativeSelect>
                             <p id="apt-floor-help" className="text-xs text-muted-foreground">
                                 범위: {formatFloorLabel(bounds.floor.min)} ~{" "}
                                 {formatFloorLabel(bounds.floor.max)}
@@ -424,7 +535,7 @@ export function PriceInputForm({
                         <Button
                             type="submit"
                             className="mt-auto min-h-[52px] w-full cursor-pointer rounded-md text-base font-bold shadow-none"
-                            disabled={disabled || !isValid}
+                            disabled={disabled || !canSubmit}
                         >
                             <Calculator className="size-4" aria-hidden="true" />
                             시세 계산하기

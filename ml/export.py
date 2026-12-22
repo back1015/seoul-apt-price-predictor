@@ -1,9 +1,9 @@
 """6단계: model.json 만들기 (경계 2: Python ↔ 웹 규격).
 
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "meta": {...},                                  # 모델별 검증 점수
-  "preprocess": {features, scaler, gu_list, reference_ym},   # 공통 영역 (모델과 분리)
+  "preprocess": {features, scaler, gu_list, dong_groups, reference_ym},   # 공통 영역 (모델과 분리)
   "models": {"linear": {...}, "mlp": {...}},      # type별 가중치
   "tests": [{"input": {...}, "expected": {"linear": 0, "mlp": 0}}]
 }
@@ -36,6 +36,7 @@ def build_model_json(
                 "scale": spec.scaler_scale,
             },
             "gu_list": spec.gu_list,
+            "dong_groups": spec.dong_groups,
             "reference_ym": spec.reference_ym,
         },
         "models": {m.type: m.export() for m in models},

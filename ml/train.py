@@ -38,7 +38,7 @@ def main() -> None:
     valid_df = valid_df.reset_index(drop=True)
     latest = valid_df[valid_df["date"].dt.strftime("%Y-%m") == spec.reference_ym]
     sample = latest.sample(5, random_state=RANDOM_SEED)
-    inputs = sample[["gu", "area", "floor", "built_year"]].to_dict("records")
+    inputs = sample[["gu", "dong", "area", "floor", "built_year"]].to_dict("records")
 
     tests = [
         {

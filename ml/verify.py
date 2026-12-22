@@ -12,7 +12,7 @@ from config import MODEL_JSON
 
 
 def build_vector(raw_input: dict, preprocess: dict) -> np.ndarray:
-    """입력 {gu, area, floor, built_year} → features 순서대로 벡터 (원핫 + 스케일링)."""
+    """입력 {gu, dong, area, floor, built_year} → features 순서대로 벡터 (원핫 + 스케일링)."""
     year, month = map(int, preprocess["reference_ym"].split("-"))
 
     values = {
@@ -21,7 +21,7 @@ def build_vector(raw_input: dict, preprocess: dict) -> np.ndarray:
         "age": max(0, year - raw_input["built_year"]),
         "year": year,
         "month": month,
-        f"gu_{raw_input['gu']}": 1.0,
+        f"dong_group_{preprocess['dong_groups'][raw_input['gu']][raw_input['dong']]}": 1.0,
     }
 
     scaler = preprocess["scaler"]

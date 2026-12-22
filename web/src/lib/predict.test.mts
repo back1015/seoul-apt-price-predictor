@@ -10,11 +10,17 @@ import { predict, runners } from "./predict.ts";
 
 const model = parseModel(data);
 const spec = model.preprocess;
-const input = { gu: spec.gu_list[0], area: 84, floor: 10, builtYear: 2010 };
+const input = { gu: "마포구", dong: "공덕동", area: 84, floor: 10, builtYear: 2010 };
 
 for (const [i, { input: row, expected }] of data.tests.entries()) {
     test("Python 예측 재현 " + (i + 1), () => {
-        const apt = { gu: row.gu, area: row.area, floor: row.floor, builtYear: row.built_year };
+        const apt = {
+            gu: row.gu,
+            dong: row.dong,
+            area: row.area,
+            floor: row.floor,
+            builtYear: row.built_year,
+        };
         const logPrice = runners.linear.forward(buildVector(apt, spec), model.models.linear);
         assert.ok(Math.abs(logPrice - expected.linear) <= 1e-9);
         const [result] = predict(apt, model);
@@ -22,6 +28,51 @@ for (const [i, { input: row, expected }] of data.tests.entries()) {
         assert.equal(result.label, "선형회귀");
     });
 }
+
+test("종로구 옥인동과 견지동은 같은 기타 묶음으로 계산", () => {
+    const gu = "종로구";
+    const a = { ...input, gu, dong: "옥인동" };
+    const b = { ...input, gu, dong: "견지동" };
+    assert.equal(buildVector(a, spec)[spec.features.indexOf("dong_group_종로구_기타")], 1);
+    assert.deepEqual(buildVector(a, spec), buildVector(b, spec));
+    assert.deepEqual(predict(a, model), predict(b, model));
+});
+
+test("신사동은 강남구와 은평구에서 다른 가격을 계산", () => {
+    const price = (gu: string) => predict({ ...input, gu, dong: "신사동" }, model)[0].priceManwon;
+    assert.notEqual(price("강남구"), price("은평구"));
+});
+
+test("모르는 동과 상속받은 이름, 누락된 동 피처 거부", () => {
+    for (const dong of ["", "없는동", "constructor", "__proto__"]) {
+        assert.throws(() => predict({ ...input, dong }, model), /알 수 없는 동/);
+    }
+    assert.throws(() => predict({ ...input, gu: "constructor" }, model), /자치구/);
+    assert.throws(() => buildVector(input, { ...spec, features: [] }), /동 피처/);
+});
+
+test("구 누락, 빈 동 목록, 잘못된 묶음과 피처, 미등록 테스트 동 거부", () => {
+    const groups = spec.dong_groups;
+    for (const dong_groups of [
+        undefined,
+        {},
+        { ...groups, 마포구: {} },
+        { ...groups, 마포구: { 공덕동: 1 } },
+        { ...groups, 마포구: { 공덕동: "종로구_기타" } },
+    ]) {
+        assert.throws(
+            () => parseModel({ ...data, preprocess: { ...spec, dong_groups } }),
+            /dong_groups/,
+        );
+    }
+    const features = spec.features.map((name) =>
+        name === "dong_group_마포구_공덕동" ? "gu_마포구" : name,
+    );
+    assert.throws(() => parseModel({ ...data, preprocess: { ...spec, features } }), /피처/);
+    const bad = structuredClone(data);
+    bad.tests[0].input.dong = "constructor";
+    assert.throws(() => parseModel(bad), /재현 테스트/);
+});
 
 test("기준연도 이후 준공 시 나이를 0으로 제한", () => {
     const year = Number(spec.reference_ym.slice(0, 4));
@@ -40,7 +91,7 @@ test("등록되지 않은 구와 모델 거부", () => {
 });
 
 test("규격 버전, 스케일러, 계수 길이 검사", () => {
-    assert.throws(() => parseModel({ ...data, schema_version: 0 }), /schema_version/);
+    assert.throws(() => parseModel({ ...data, schema_version: 1 }), /schema_version/);
     const bad = structuredClone(data);
     bad.preprocess.scaler.scale[0] = 0;
     assert.throws(() => parseModel(bad), /스케일러/);
@@ -63,7 +114,7 @@ test("면적 곡선은 30~150㎡의 5㎡ 간격과 요약·제출 면적을 중�
 });
 
 test("요약 면적과 소수 제출 면적의 가격은 같은 조건의 직접 예측과 일치한다", () => {
-    const apt = { gu: "마포구", area: 84.95, floor: 7, builtYear: 1998 };
+    const apt = { ...input, area: 84.95, floor: 7, builtYear: 1998 };
     const curve = buildAreaCurve(apt, model);
     assert.equal(curve.currentArea, 84.95);
     assert.deepEqual(curve.summaryAreas, [59, 84, 114]);

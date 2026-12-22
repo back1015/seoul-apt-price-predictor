@@ -8,6 +8,7 @@ import {
     type InputField,
     type NumericInputField,
 } from "@/components/price-calculator";
+import type { DongOption } from "@/components/price-calculator/types";
 import { AREA_PRESETS, buildAreaCurve } from "@/lib/area-curve";
 import { guMap } from "@/lib/gu-map";
 import type { Model } from "@/lib/model";
@@ -20,22 +21,28 @@ const BOUNDS = {
     builtYear: { min: 1961, max: 2026 },
 };
 
-const INITIAL_INPUT: AptInput = { gu: "마포구", area: 84, floor: 10, builtYear: 2010 };
+function getDongOptions(groups: Record<string, string>, gu: string): DongOption[] {
+    return Object.entries(groups)
+        .map(([name, group]) => ({ name, grouped: group === gu + "_기타" }))
+        .sort((a, b) => a.name.localeCompare(b.name, "ko"));
+}
 
 type CalculationMode = "idle" | "live" | "invalid-area";
 
 export default function PriceCalculator({ model }: { model: Model }) {
     const theme = useSyncExternalStore(subscribeTheme, getTheme, getServerTheme);
-    const { gu_list, reference_ym } = model.preprocess;
+    const { gu_list, dong_groups, reference_ym } = model.preprocess;
     const [year, month] = reference_ym.split("-").map(Number);
-    const [input, setInput] = useState({
-        ...INITIAL_INPUT,
-        gu: gu_list.includes(INITIAL_INPUT.gu) ? INITIAL_INPUT.gu : gu_list[0],
+    const [input, setInput] = useState<AptInput>(() => {
+        const gu = gu_list.includes("마포구") ? "마포구" : gu_list[0];
+        const dong =
+            getDongOptions(dong_groups[gu], gu).find((option) => !option.grouped)?.name ?? "";
+        return { gu, dong, area: 84, floor: 10, builtYear: 2010 };
     });
     const [mode, setMode] = useState<CalculationMode>("idle");
 
     function handleInputChange(nextInput: AptInput, field: InputField) {
-        setInput(nextInput);
+        setInput(field === "gu" ? { ...nextInput, dong: "" } : nextInput);
         setMode((previous) => (field === "area" && previous !== "idle" ? "live" : "idle"));
     }
 
@@ -45,11 +52,12 @@ export default function PriceCalculator({ model }: { model: Model }) {
 
     function handleSubmit(validInput: AptInput) {
         setInput(validInput);
-        setMode("live");
+        setMode(validInput.dong ? "live" : "idle");
     }
 
-    const predictions = mode === "live" ? predict(input, model) : [];
-    const areaCurve = mode === "live" ? buildAreaCurve(input, model, predictions) : null;
+    const live = mode === "live" && input.dong !== "";
+    const predictions = live ? predict(input, model) : [];
+    const areaCurve = live ? buildAreaCurve(input, model, predictions) : null;
 
     return (
         <main className="flex flex-1 flex-col">
@@ -57,6 +65,7 @@ export default function PriceCalculator({ model }: { model: Model }) {
                 theme={theme}
                 onThemeToggle={toggleTheme}
                 guOptions={gu_list}
+                dongOptions={getDongOptions(dong_groups[input.gu], input.gu)}
                 guMap={guMap}
                 bounds={BOUNDS}
                 value={input}
